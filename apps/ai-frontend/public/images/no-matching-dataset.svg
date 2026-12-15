@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="180" viewBox="0 0 240 180" fill="none">
+  <!-- Bóng nền -->
+  <ellipse cx="116" cy="158" rx="68" ry="6" fill="#e2e8f0"/>
+
+  <!-- Khối dataset (hình trụ) viền đứt: chưa có dataset nào khớp -->
+  <path d="M60 50v84c0 8.8 21.5 16 48 16s48-7.2 48-16V50" fill="#f8fafc"/>
+  <ellipse cx="108" cy="50" rx="48" ry="16" fill="#ffffff" stroke="#64748b" stroke-width="2.2" stroke-dasharray="7 6"/>
+  <path d="M60 50v84c0 8.8 21.5 16 48 16s48-7.2 48-16V50" stroke="#64748b" stroke-width="2.2" stroke-dasharray="7 6" stroke-linecap="round"/>
+  <path d="M60 78c0 8.8 21.5 16 48 16s48-7.2 48-16" stroke="#cbd5e1" stroke-width="1.8" stroke-dasharray="6 6" stroke-linecap="round"/>
+  <path d="M60 106c0 8.8 21.5 16 48 16s48-7.2 48-16" stroke="#cbd5e1" stroke-width="1.8" stroke-dasharray="6 6" stroke-linecap="round"/>
+
+  <!-- Kính lúp: tìm không thấy -->
+  <line x1="180" y1="120" x2="198" y2="138" stroke="#64748b" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="166" cy="106" r="22" fill="#ffffff" stroke="#64748b" stroke-width="3"/>
+  <path d="M158 98l16 16M174 98l-16 16" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>
+</svg>

@@ -20,15 +20,18 @@ ap.add_argument("--demo", default="demo_0")
 args, _ = ap.parse_known_args()
 app = SimulationApp({"headless": args.headless})
 
+from pathlib import Path  # noqa: E402
+
+import isaacsim.core.experimental.utils.stage as stage_utils  # noqa: E402
 import numpy as np  # noqa: E402
 import omni.timeline  # noqa: E402
 import omni.usd  # noqa: E402
-import isaacsim.core.experimental.utils.stage as stage_utils  # noqa: E402
 from isaacsim.core.experimental.prims import Articulation  # noqa: E402
 from isaacsim.core.simulation_manager import SimulationManager  # noqa: E402
-from pxr import UsdPhysics  # noqa: E402
 
-from mhh_paths import ISAAC_SIM_DIR, ROOT  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))  # app.config: paths from .env
+from app.config import ISAAC_SIM_DIR, ROOT  # noqa: E402
+from pxr import UsdPhysics  # noqa: E402
 
 # h5py ships inside an Isaac Sim extension: use it from there instead of pip-installing into Isaac python
 sys.path.insert(0, str(ISAAC_SIM_DIR / "exts" / "isaacsim.replicator.episode_recorder" / "pip_prebundle"))

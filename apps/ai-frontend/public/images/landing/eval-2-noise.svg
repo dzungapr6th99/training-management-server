@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 320 200" fill="none">
+  <!-- Vòng 2 · Cảnh nhiễu. Cùng ô kệ, trái sạch, phải bị che / lệch / đổi sáng; thanh tỉ lệ thành công bên phải tụt xuống
+       (minh hoạ, không phải số đo). Vòng 4.8s, tắt khi prefers-reduced-motion. -->
+  <style>
+    * { transform-box: fill-box; }
+    .occ { animation: occ 4.8s cubic-bezier(.45,0,.55,1) infinite; }
+    .light { animation: light 4.8s ease-in-out infinite; }
+    .shift { animation: shift 4.8s ease-in-out infinite; }
+    .drop { transform-origin: 0 50%; animation: drop 4.8s cubic-bezier(.45,0,.55,1) infinite; }
+    @keyframes occ { 0%, 10% { transform: translateX(-62px); } 34%, 66% { transform: translateX(0px); } 90%, 100% { transform: translateX(-62px); } }
+    @keyframes light { 0%, 100% { opacity: .05; } 45% { opacity: .3; } 70% { opacity: .12; } }
+    @keyframes shift { 0%, 20% { transform: translateX(0px) rotate(0deg); } 40%, 70% { transform: translateX(3px) rotate(-4deg); } 90%, 100% { transform: translateX(0px) rotate(0deg); } }
+    @keyframes drop { 0%, 18% { transform: scaleX(1); } 44%, 72% { transform: scaleX(.52); } 94%, 100% { transform: scaleX(1); } }
+    @media (prefers-reduced-motion: reduce) {
+      .occ { animation: none; transform: translateX(0px); }
+      .light, .shift { animation: none; }
+      .drop { animation: none; transform: scaleX(.52); }
+    }
+  </style>
+  <defs>
+    <clipPath id="winR"><rect x="182" y="40" width="110" height="64" rx="6"/></clipPath>
+  </defs>
+
+  <!-- ===== TRÁI: CẢNH CHUẨN ===== -->
+  <rect x="16" y="24" width="134" height="152" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.6"/>
+  <rect x="28" y="40" width="110" height="64" rx="6" fill="#0b1424" stroke="#475569" stroke-width="1.5"/>
+  <line x1="30" y1="96" x2="136" y2="96" stroke="#1e293b" stroke-width="2"/>
+  <rect x="42" y="64" width="20" height="32" rx="3" fill="#4cab97"/>
+  <rect x="48" y="60" width="8" height="4" rx="1" fill="#3b8d7c"/>
+  <rect x="70" y="56" width="22" height="40" rx="3" fill="#e07a5f"/>
+  <line x1="70" y1="65" x2="92" y2="65" stroke="#c8644a" stroke-width="1.5"/>
+  <rect x="100" y="70" width="22" height="26" rx="3" fill="#f2cc8f"/>
+  <rect x="28" y="118" width="110" height="8" rx="4" fill="#e2e8f0"/>
+  <rect x="28" y="118" width="110" height="8" rx="4" fill="#4cab97"/>
+  <text x="83" y="154" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#475569">Cảnh chuẩn</text>
+
+  <!-- ===== MŨI TÊN ===== -->
+  <path d="M154 72h10M160 67l5 5-5 5" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- ===== PHẢI: CÓ NHIỄU ===== -->
+  <rect x="170" y="24" width="134" height="152" rx="12" fill="#f8fafc" stroke="#c9862f" stroke-width="1.8"/>
+  <rect x="182" y="40" width="110" height="64" rx="6" fill="#0b1424" stroke="#475569" stroke-width="1.5"/>
+  <g clip-path="url(#winR)">
+    <line x1="184" y1="96" x2="290" y2="96" stroke="#1e293b" stroke-width="2"/>
+    <g class="shift">
+      <rect x="196" y="64" width="20" height="32" rx="3" fill="#4cab97"/>
+      <rect x="202" y="60" width="8" height="4" rx="1" fill="#3b8d7c"/>
+      <rect x="224" y="56" width="22" height="40" rx="3" fill="#e07a5f"/>
+      <line x1="224" y1="65" x2="246" y2="65" stroke="#c8644a" stroke-width="1.5"/>
+      <rect x="254" y="70" width="22" height="26" rx="3" fill="#f2cc8f"/>
+    </g>
+    <rect class="light" x="182" y="40" width="110" height="64" fill="#f5b942"/>
+    <g class="occ">
+      <rect x="218" y="48" width="36" height="58" rx="4" fill="#94a3b8" opacity=".92"/>
+      <line x1="224" y1="56" x2="248" y2="56" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/>
+    </g>
+  </g>
+  <rect x="182" y="118" width="110" height="8" rx="4" fill="#e2e8f0"/>
+  <rect class="drop" x="182" y="118" width="110" height="8" rx="4" fill="#c9862f"/>
+  <text x="237" y="154" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#1e293b">Che · lệch · đổi sáng</text>
+</svg>

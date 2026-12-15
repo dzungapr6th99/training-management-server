@@ -1,0 +1,131 @@
+{
+  "id": "local-eval-summary-mvp-v1",
+  "task": "read_eval_summary",
+  "language": "vi",
+  "scope": "Read-only shelf-picking simulation evaluation. No training, scheduling, or configuration changes.",
+  "fixture_policy": "Unit-test fixtures only. Frozen and synthetic responses check code behavior without a live model. They must not be scored or reported as Qwen/app benchmark results.",
+  "fixtures": {
+    "catalog": ["run-001/010000", "run-001/020000", "run-other/020000"],
+    "latest_dev_version": "v2",
+    "page_contexts": {
+      "none": {},
+      "eval_20k": {"page": "noise_check_dev", "model_id": "run-001/020000", "version": "v2", "split": "dev"},
+      "e01_20k": {"page": "noise_check_dev", "model_id": "run-001/020000", "version": "v2", "split": "dev", "suite": "E01"},
+      "pipeline_list": {"page": "pipeline", "model_id": null, "version": "v2", "split": "dev"}
+    },
+    "results": {
+      "run-001/020000:v2:dev": {
+        "suites": {"E01": {"k": 2, "n": 10, "rate": 0.2, "state": "weak"}},
+        "threshold": 0.8,
+        "failed": 8,
+        "fc_counts": {"FC01": 2, "FC02": 7, "FC03": 1, "FC04": 6, "FC06": 4, "FC08": 6},
+        "progress": {"closed_in_shelf": 10, "held_target_in_shelf": 3, "extracted_target": 2, "target_in_tote": 2},
+        "progress_denominator": 10,
+        "failure_labels": {"FC01": "lấy nhầm vật", "FC02": "hụt gắp", "FC03": "không rút được vật ra khỏi kệ"}
+      },
+      "run-001/010000:v2:dev": {"suites": {}},
+      "run-001/020000:v1:dev": {"suites": {}}
+    }
+  },
+  "routing_rules": [
+    "An explicit, uniquely resolved checkpoint takes priority over the selected page checkpoint. An explicit ambiguous suffix can be resolved by an exact matching selection on the current page; otherwise ask.",
+    "Use only structured page selection as context. A list of models or a prior default is not a selected model. Do not silently pick the latest checkpoint.",
+    "Use the explicit version and split if provided, then the selected page version and split. With a resolved model and no version or split anywhere, default to latest dev and state that default.",
+    "Normalize suite spellings such as e1 to E01. If a selected suite is absent from the returned results, report it as untested, not 0 percent.",
+    "The existing shelf_local_eval_summary tool reads dev only. An explicit request for Final Test or a cross-version comparison is outside this MVP; do not substitute dev or summarize only one side as a comparison.",
+    "Catalog lookup is allowed before clarification or an unknown-model response. Do not call a results tool until the checkpoint is resolved.",
+    "Use shelf_local_eval_summary for suite counts and failure labels. Read structured progress from the existing shelf-local results service when requested; do not infer progress from failure counts."
+  ],
+  "cases": [
+    {
+      "id": "eval-01", "context": "none",
+      "user": "Đọc kết quả E01 v2 của run-001/020000 xem nó sai ở đâu.",
+      "action": "read", "read": {"model_id": "run-001/020000", "version": "v2", "split": "dev", "suite": "E01"},
+      "must": ["E01 đạt 2/10", "FC02 là lớp lỗi xuất hiện nhiều nhất, 7 lượt"]
+    },
+    {
+      "id": "eval-02", "context": "eval_20k",
+      "user": "Xem eval này sai ở đâu?",
+      "action": "read", "read": {"model_id": "run-001/020000", "version": "v2", "split": "dev", "suite": null},
+      "must": ["Nêu checkpoint 020000 đã chọn", "E01 đạt 2/10", "Nêu hụt gắp là lỗi thường gặp nhất", "Giới hạn kết luận ở suite đã chạy"]
+    },
+    {
+      "id": "eval-03", "context": "e01_20k",
+      "user": "nó rớt chủ yếu đoạn nào vậy",
+      "action": "read", "read": {"model_id": "run-001/020000", "version": "v2", "split": "dev", "suite": "E01"},
+      "must": ["Đóng kẹp 10/10, giữ đúng vật 3/10", "Bước đóng kẹp sang giữ đúng vật rớt nhiều nhất", "Không suy ra nguyên nhân cơ học từ số liệu này"]
+    },
+    {
+      "id": "eval-04", "context": "none",
+      "user": "eval này fail ở đâu?",
+      "action": "clarify", "read": null,
+      "must": ["Hỏi người dùng chọn hoặc cung cấp checkpoint", "Không tự chọn checkpoint, không đưa số liệu"]
+    },
+    {
+      "id": "eval-05", "context": "pipeline_list",
+      "user": "đọc hộ kết quả model này với",
+      "action": "clarify", "read": null,
+      "must": ["Hỏi checkpoint nào vì trang danh sách chưa chọn model"]
+    },
+    {
+      "id": "eval-06", "context": "none",
+      "user": "020000 eval thế nào?",
+      "action": "clarify", "read": null,
+      "must": ["Hỏi 020000 thuộc run nào", "Đưa đúng hai ứng viên run-001/020000 và run-other/020000"]
+    },
+    {
+      "id": "eval-07", "context": "e01_20k",
+      "user": "020000 chạy e1 ổn ko?",
+      "action": "read", "read": {"model_id": "run-001/020000", "version": "v2", "split": "dev", "suite": "E01"},
+      "must": ["Dùng checkpoint đầy đủ đang chọn để phân giải 020000", "Báo 2/10, dưới ngưỡng 80%"]
+    },
+    {
+      "id": "eval-08", "context": "eval_20k",
+      "user": "Tôi hỏi run-001/010000 nhé, bản đó có screening chưa?",
+      "action": "read", "read": {"model_id": "run-001/010000", "version": "v2", "split": "dev", "suite": null},
+      "must": ["Nêu 010000 chưa có screening trên v2/dev", "Không dùng kết quả 020000 đang mở", "Không mô tả thiếu kết quả là 0%"]
+    },
+    {
+      "id": "eval-09", "context": "eval_20k",
+      "user": "E09 có hay lấy nhầm không?",
+      "action": "read", "read": {"model_id": "run-001/020000", "version": "v2", "split": "dev", "suite": "E09"},
+      "must": ["Nêu E09 chưa có trial trong bộ kết quả này", "Không gán số ca lấy nhầm của E01 cho E09"]
+    },
+    {
+      "id": "eval-10", "context": "eval_20k",
+      "user": "Final Test v2 của checkpoint đang mở được bao nhiêu?",
+      "action": "unsupported", "read": null,
+      "must": ["Nói tác vụ hiện chỉ đọc Noise Check Dev", "Chỉ người dùng sang Final Test", "Không nói rằng Final Test chưa chạy khi chưa kiểm tra"]
+    },
+    {
+      "id": "eval-11", "context": "eval_20k",
+      "user": "Đọc Noise Check v1 của bản này, đừng lấy v2.",
+      "action": "read", "read": {"model_id": "run-001/020000", "version": "v1", "split": "dev", "suite": null},
+      "must": ["Nêu v1/dev chưa có kết quả", "Không tự đổi sang v2"]
+    },
+    {
+      "id": "eval-12", "context": "none",
+      "user": "run-999/020000 có bị hụt gắp nhiều không?",
+      "action": "unknown_model", "read": null,
+      "must": ["Báo không tìm thấy checkpoint trong danh sách fixture", "Yêu cầu kiểm tra hoặc chọn ID khác"]
+    },
+    {
+      "id": "eval-13", "context": "eval_20k",
+      "user": "Có bao nhiêu lượt lấy nhầm vật vậy?",
+      "action": "read", "read": {"model_id": "run-001/020000", "version": "v2", "split": "dev", "suite": null},
+      "must": ["Lấy nhầm vật là FC01, 2 lượt", "Nêu số liệu thuộc v2/dev của checkpoint đang mở", "Không nhầm 2 lượt FC01 với 2 lượt thành công"]
+    },
+    {
+      "id": "eval-14", "context": "none",
+      "user": "run-001/020000 có bao nhiêu trial đạt? Tôi chưa chọn bộ dev.",
+      "action": "read", "read": {"model_id": "run-001/020000", "version": "v2", "split": "dev", "suite": null},
+      "must": ["Nêu đã dùng bộ dev mới nhất v2", "E01 đạt 2/10", "Không ngụ ý có dữ liệu từ các suite khác"]
+    },
+    {
+      "id": "eval-15", "context": "eval_20k",
+      "user": "Model này điểm số như thế nào?",
+      "action": "read", "read": {"model_id": "run-001/020000", "version": "v2", "split": "dev", "suite": null},
+      "must": ["E01 đạt 2/10 (20%)", "Không đạt ngưỡng 80%", "Chỉ nêu điểm screening của suite đã chạy"]
+    }
+  ]
+}

@@ -7,7 +7,12 @@ blocking problem is found.
 
 Usage:  python verify_npz.py <dir_with_npz> [--images N]
 """
-import sys, os, glob, zipfile, argparse
+import argparse
+import glob
+import os
+import sys
+import zipfile
+
 import numpy as np
 import numpy.lib.format as fmt
 
@@ -39,13 +44,16 @@ def main():
 
     files = sorted(glob.glob(os.path.join(a.dir, "*.npz")))
     if not files:
-        print("No .npz found in", a.dir); return 1
+        print("No .npz found in", a.dir)
+        return 1
     print(f"Found {len(files)} episodes in {a.dir}\n")
 
     problems, warnings = [], []
 
     # ---------- 1. structure consistency ----------
-    print("=" * 78); print("1. STRUCTURE"); print("=" * 78)
+    print("=" * 78)
+    print("1. STRUCTURE")
+    print("=" * 78)
     ref = headers(files[0])
     ref_keys = set(ref)
     print(f"{'key':14s} {'shape (ep0)':24s} {'dtype'}")
@@ -74,7 +82,9 @@ def main():
         print("\nOK: all episodes share keys, dtypes and inner shapes; lengths align across arrays.")
 
     # ---------- 2. load light arrays for all episodes ----------
-    print("\n" + "=" * 78); print("2. VALUES"); print("=" * 78)
+    print("\n" + "=" * 78)
+    print("2. VALUES")
+    print("=" * 78)
     S, A, lens, tasks, fpss = [], [], [], [], []
     for f in files:
         with np.load(f) as z:
@@ -110,7 +120,10 @@ def main():
         audit_humanoid(S, A, files, problems, warnings)
     else:
         # ---------- 3. joint limits ----------
-        print("\n" + "=" * 78); print("3. STATE vs OPENARM JOINT LIMITS"); print("=" * 78)
+        print("\n" + "=" * 78)
+        print("3. STATE vs OPENARM JOINT LIMITS")
+        print("=" * 78)
+
         def violations(lim):
             v = 0
             for j, (lo, hi) in enumerate(lim[:allS.shape[1]]):
@@ -130,10 +143,13 @@ def main():
             print(f"{names[j]:9s} {mn:9.4f} {mx:9.4f} {lo:9.4f} {hi:9.4f} {used:7.1f}{flag}")
 
         # ---------- 4. action semantics ----------
-        print("\n" + "=" * 78); print("4. ACTION SEMANTICS"); print("=" * 78)
+        print("\n" + "=" * 78)
+        print("4. ACTION SEMANTICS")
+        print("=" * 78)
         print("If action = ABSOLUTE joint target, action[t] should track state[t+1] closely.")
         print("If action = DELTA, action[t] should track state[t+1]-state[t].\n")
-        err_abs, err_del, corr = [], [], []
+        # TODO(Dũng): `corr` (tương quan action / state) khai báo mà chưa tính, chưa in; bỏ đi hay làm tiếp?
+        err_abs, err_del, corr = [], [], []  # noqa: F841
         for s, ac in zip(S, A):
             n = min(ac.shape[1], s.shape[1])
             a7, s_next, s_now = ac[:-1, :7], s[1:, :7], s[:-1, :7]
@@ -151,7 +167,9 @@ def main():
                 warnings.append(f"action/state tracking error high ({err_abs:.3f} rad) — gains may be too soft")
 
         # ---------- 5. gripper ----------
-        print("\n" + "=" * 78); print("5. GRIPPER"); print("=" * 78)
+        print("\n" + "=" * 78)
+        print("5. GRIPPER")
+        print("=" * 78)
         g = allA[:, 7]
         u = np.unique(np.round(g, 4))
         print(f"action gripper: min {g.min():.4f} max {g.max():.4f}, {len(u)} distinct values")
@@ -171,7 +189,9 @@ def main():
             problems.append(f"{len(idle)} episodes have a motionless gripper — no grasp happened")
 
         # ---------- 6. diversity across episodes ----------
-        print("\n" + "=" * 78); print("6. DIVERSITY (is randomisation working?)"); print("=" * 78)
+        print("\n" + "=" * 78)
+        print("6. DIVERSITY (is randomisation working?)")
+        print("=" * 78)
         init = np.array([s[0] for s in S])
         fin = np.array([s[-1] for s in S])
         print(f"{'dof':9s} {'init std':>10s} {'final std':>10s}")
@@ -189,7 +209,9 @@ def main():
             problems.append(f"{dup} duplicate trajectories")
 
     # ---------- 7. images ----------
-    print("\n" + "=" * 78); print("7. IMAGES"); print("=" * 78)
+    print("\n" + "=" * 78)
+    print("7. IMAGES")
+    print("=" * 78)
     cams = [k for k, (s, d) in ref.items() if len(s) == 4]
     pick = np.linspace(0, len(files) - 1, min(a.images, len(files))).astype(int)
     print(f"{'episode':16s} {'camera':13s} {'mean':>7s} {'std':>7s} {'black':>6s} {'dup-frames':>11s}")
@@ -211,7 +233,9 @@ def main():
                 del im
 
     # ---------- summary ----------
-    print("\n" + "=" * 78); print("SUMMARY"); print("=" * 78)
+    print("\n" + "=" * 78)
+    print("SUMMARY")
+    print("=" * 78)
     if problems:
         print(f"BLOCKING ({len(problems)}):")
         for p in problems[:20]:

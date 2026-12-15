@@ -12,7 +12,7 @@ import sys
 import time
 from pathlib import Path
 
-import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))  # scripts/ (shared modules)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # scripts/ (shared modules)
 ROOT = Path(__file__).resolve().parents[2]
 RAW = ROOT / "datasets" / "raw" / "yellowarm_stack3"
 DS = ROOT / "datasets" / "lerobot" / "yellowarm_stack3"
@@ -21,7 +21,9 @@ INIT = ROOT / "outputs" / "smolvla_yellowarm_cube_in_box" / "checkpoints" / "030
 GEN_LOG = ROOT / "logs" / "stack_gen2.log"
 LOG = ROOT / "logs" / "stack_pipeline.log"
 PY = ROOT / "env" / "python.exe"
-from mhh_paths import ISAAC_PY as _ISAAC_PY
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "backend"))  # app.config: paths from .env
+from app.config import ISAAC_SIM_PYTHON as _ISAAC_PY  # noqa: E402
+
 ISAAC_PY = str(_ISAAC_PY)
 N_EPISODES, STEPS, PORT = 300, 40000, 5559
 ENV = {**os.environ, "HF_HOME": str(ROOT / "models" / "hf_home"), "HF_HUB_OFFLINE": "1"}

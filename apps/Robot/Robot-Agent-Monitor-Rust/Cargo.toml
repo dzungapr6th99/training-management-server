@@ -1,0 +1,13 @@
+[workspace]
+members = [
+    "RobotAgentMonitor",
+    "Business/CRUDBusiness",
+    "Infrastructure/DataAccess",
+    "Infrastructure/RosBridge",
+    "Infrastructure/Inference",
+    "Entities/CommonLib",
+    "Entities/DbObjects",
+    "Entities/ApiObject",
+    "Entities/Ros2InterfaceMessage",
+]
+resolver = "3"

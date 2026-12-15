@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 320 200" fill="none">
+  <!-- Chuyển động (vòng 4s): hồ sơ bằng chứng hiện đủ 3 dấu đạt, sau đó nút Duyệt được nhấn và con dấu xác nhận sáng lên. -->
+  <style>
+    * { transform-box: fill-box; }
+    .c1 { opacity: 0; animation: pop 4s ease-out infinite; }
+    .c2 { opacity: 0; animation: pop 4s ease-out .35s infinite; }
+    .c3 { opacity: 0; animation: pop 4s ease-out .7s infinite; }
+    .btn { transform-origin: center; animation: press 4s ease-in-out infinite; }
+    .seal { opacity: 0; transform-origin: center; animation: stamp 4s cubic-bezier(.22,1,.36,1) infinite; }
+    @keyframes pop { 0%, 10% { opacity: 0; transform: scale(.7); } 20%, 88% { opacity: 1; transform: scale(1); } 96%, 100% { opacity: 0; } }
+    @keyframes press { 0%, 42%, 56%, 100% { transform: scale(1); } 48% { transform: scale(.93); } }
+    @keyframes stamp { 0%, 46% { opacity: 0; transform: scale(.75); } 56%, 88% { opacity: 1; transform: scale(1); } 96%, 100% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) {
+      .c1, .c2, .c3, .seal { animation: none; opacity: 1; }
+      .btn { animation: none; }
+    }
+  </style>
+
+  <!-- Thẻ hồ sơ bằng chứng (trái) -->
+  <rect x="18" y="22" width="166" height="156" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.6"/>
+  <!-- Thanh tiêu đề hồ sơ -->
+  <rect x="32" y="36" width="84" height="8" rx="4" fill="#1e293b"/>
+  <rect x="32" y="50" width="54" height="5" rx="2.5" fill="#94a3b8"/>
+
+  <!-- Dòng bằng chứng 1: Dữ liệu & kiểm tra tĩnh -->
+  <rect x="32" y="68" width="138" height="24" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+  <circle cx="46" cy="80" r="6" fill="#ecfdf5" stroke="#4cab97" stroke-width="1.4"/>
+  <path class="c1" d="M43 80l2 2 4-4" stroke="#4cab97" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="60" y="77" width="66" height="6" rx="3" fill="#cbd5e1"/>
+
+  <!-- Dòng bằng chứng 2: Mô phỏng cùng cảnh -->
+  <rect x="32" y="98" width="138" height="24" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+  <circle cx="46" cy="110" r="6" fill="#ecfdf5" stroke="#4cab97" stroke-width="1.4"/>
+  <path class="c2" d="M43 110l2 2 4-4" stroke="#4cab97" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="60" y="107" width="82" height="6" rx="3" fill="#cbd5e1"/>
+
+  <!-- Dòng bằng chứng 3: Kiểm tra trên Jetson -->
+  <rect x="32" y="128" width="138" height="24" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+  <circle cx="46" cy="140" r="6" fill="#ecfdf5" stroke="#4cab97" stroke-width="1.4"/>
+  <path class="c3" d="M43 140l2 2 4-4" stroke="#4cab97" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="60" y="137" width="58" height="6" rx="3" fill="#cbd5e1"/>
+
+  <text x="101" y="169" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#475569">Hồ sơ bằng chứng</text>
+
+  <!-- Đường nối sang Người phụ trách -->
+  <path d="M188 100h16m-5-5l5 5-5 5" stroke="#c9862f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Khối Người phụ trách quyết định (phải) -->
+  <rect x="208" y="22" width="94" height="156" rx="12" fill="#ffffff" stroke="#c9862f" stroke-width="1.6"/>
+
+  <!-- Biểu tượng Người duyệt -->
+  <circle cx="255" cy="58" r="18" fill="#fef3c7" stroke="#c9862f" stroke-width="1.6"/>
+  <circle cx="255" cy="53" r="5.5" stroke="#1e293b" stroke-width="1.6"/>
+  <path d="M244 68c2.2-5 6.3-7 11-7s8.8 2 11 7" stroke="#1e293b" stroke-width="1.6" stroke-linecap="round"/>
+
+  <!-- Con dấu xác nhận nhỏ -->
+  <g class="seal">
+    <circle cx="270" cy="43" r="8" fill="#4cab97" stroke="#ffffff" stroke-width="1.6"/>
+    <path d="M266.5 43l2.5 2.5 4.5-4.5" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <text x="255" y="92" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#1e293b">Người duyệt</text>
+
+  <!-- Nút Duyệt -->
+  <g class="btn">
+    <rect x="220" y="106" width="70" height="24" rx="6" fill="#4cab97"/>
+    <text x="255" y="121.5" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff">Duyệt</text>
+  </g>
+
+  <!-- Nút Không duyệt -->
+  <rect x="220" y="136" width="70" height="22" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="255" y="150.5" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#64748b">Không duyệt</text>
+</svg>

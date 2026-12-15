@@ -1,0 +1,120 @@
+{
+ "synergy": "human_takes",
+ "units": "rad, ORCA v2 U8 URDF joint convention",
+ "source": "4 takes of the user's own grasp (chips_bag), WiLoR; human_take_grasp.py",
+ "close_gain": 1.3,
+ "grasp_obj_offset": [
+  -0.035,
+  0.0,
+  0.0
+ ],
+ "open": {
+  "thumb_mcp": -0.5744,
+  "thumb_abd": -0.3142,
+  "thumb_pip": 1.0136,
+  "thumb_dip": 0.5419,
+  "index_abd": -0.3074,
+  "index_mcp": -0.0995,
+  "index_pip": 0.4564,
+  "middle_abd": -0.1763,
+  "middle_mcp": 0.013,
+  "middle_pip": 0.3646,
+  "ring_abd": -0.0236,
+  "ring_mcp": 0.1519,
+  "ring_pip": 0.3191,
+  "pinky_abd": 0.1759,
+  "pinky_mcp": 0.1502,
+  "pinky_pip": 0.1368
+ },
+ "closed": {
+  "thumb_mcp": -0.36206649202040003,
+  "thumb_abd": 0.18898693501615554,
+  "thumb_pip": 0.16253254553772806,
+  "thumb_dip": 0.47405079415721413,
+  "index_abd": -0.15657754204455773,
+  "index_mcp": 0.38125464374292134,
+  "index_pip": 1.3031180885961806,
+  "middle_abd": -0.12784201234754186,
+  "middle_mcp": 1.0960562590395064,
+  "middle_pip": 0.9139396391877036,
+  "ring_abd": -0.14873918262977456,
+  "ring_mcp": 1.5968532899431298,
+  "ring_pip": 0.3953589008937432,
+  "pinky_abd": 0.002395633731563157,
+  "pinky_mcp": 1.3179471897897186,
+  "pinky_pip": 0.26155541966127066
+ },
+ "approach": [
+  {
+   "take": "chips_bag_20261127_161820",
+   "approach_cm": [
+    -6.0,
+    12.7,
+    -2.3
+   ],
+   "approach_dir": [
+    -0.42,
+    0.89,
+    -0.16
+   ]
+  },
+  {
+   "take": "chips_bag_20261127_161852",
+   "approach_cm": [
+    1.7,
+    3.1,
+    10.7
+   ],
+   "approach_dir": [
+    0.15,
+    0.27,
+    0.95
+   ]
+  },
+  {
+   "take": "chips_bag_20261127_161931",
+   "approach_cm": [
+    94.5,
+    -45.4,
+    18.4
+   ],
+   "approach_dir": [
+    0.89,
+    -0.43,
+    0.17
+   ]
+  },
+  {
+   "take": "chips_bag_20261127_162027",
+   "approach_cm": [
+    0.3,
+    6.4,
+    13.2
+   ],
+   "approach_dir": [
+    0.02,
+    0.44,
+    0.9
+   ]
+  }
+ ],
+ "open_human_takes": {
+  "thumb_mcp": -0.6029914253115873,
+  "thumb_abd": 0.6153263488830845,
+  "thumb_pip": 0.16472818054926366,
+  "thumb_dip": 0.8028514559171711,
+  "index_abd": -0.23923861215334902,
+  "index_mcp": -0.10041770593048424,
+  "index_pip": 0.45614794375536966,
+  "middle_abd": -0.15566521193401317,
+  "middle_mcp": 0.013323661616597489,
+  "middle_pip": 0.364808671901769,
+  "ring_abd": -0.0032516748864160772,
+  "ring_mcp": 0.15362221628730116,
+  "ring_pip": 0.31968291112840536,
+  "pinky_abd": 0.18454005119737601,
+  "pinky_mcp": 0.152066902364484,
+  "pinky_pip": 0.13738928891075855
+ },
+ "open_source": "user-posed V in the Isaac Sim slider window (pose_edit), 2026-11-28"
+}

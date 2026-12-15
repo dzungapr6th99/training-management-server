@@ -13,12 +13,15 @@ from isaacsim import SimulationApp
 
 app = SimulationApp({"headless": True})
 
-from pxr import Gf, Sdf, Usd, UsdGeom, UsdLux, UsdPhysics, UsdShade  # noqa: E402
+from pathlib import Path  # noqa: E402
 
 import dual_orca_pick_plan as P  # noqa: E402
 import dual_orca_rig as rig  # noqa: E402
 from embodiment import Embodiment  # noqa: E402
-from mhh_paths import DUAL_URDF, DUAL_USD_DIR, dual_import_usd  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))  # app.config: paths from .env
+from app.config import DUAL_URDF, DUAL_USD_DIR, dual_import_usd  # noqa: E402
+from pxr import Gf, Sdf, Usd, UsdGeom, UsdLux, UsdPhysics, UsdShade  # noqa: E402
 
 E = Embodiment()
 NAMES = E.action_space("joint_full")
@@ -92,9 +95,9 @@ box("/World/floor", (20.0, 20.0, 0.02), (0, 0, P.FLOOR_Z - 0.01), (0.45, 0.47, 0
 box("/World/pedestal", (*P.PEDESTAL, -P.FLOOR_Z), (0, 0, P.FLOOR_Z / 2), (0.3, 0.3, 0.33))
 tx, ty = P.TABLE_X, P.TABLE_Y
 th = P.TABLE_TOP - P.FLOOR_Z
-box("/World/table", (tx[1] - tx[0], ty[0] - ty[1], th), (0.0, (ty[0] + ty[1]) / 2, P.FLOOR_Z + th / 2),
+box("/World/table", (tx[1] - tx[0], abs(ty[1] - ty[0]), th), (0.0, (ty[0] + ty[1]) / 2, P.FLOOR_Z + th / 2),
     (0.55, 0.45, 0.33))
-cube = box("/World/cube", (P.CUBE,) * 3, (0.21, -0.39, P.TABLE_TOP + P.CUBE / 2), (0.1, 0.25, 0.85), rigid=True,
+cube = box("/World/cube", (P.CUBE,) * 3, (0.21, 0.39, P.TABLE_TOP + P.CUBE / 2), (0.1, 0.25, 0.85), rigid=True,
            mass=P.CUBE_MASS)
 pm = UsdShade.Material.Define(sc, "/World/PhysicsMaterials/cube")
 pmat = UsdPhysics.MaterialAPI.Apply(pm.GetPrim())
@@ -105,7 +108,7 @@ r = sc.DefinePrim("/World/robot", "Xform")
 r.GetReferences().AddReference(f"./{sim_path.name}")
 cam = UsdGeom.Camera.Define(sc, "/World/view_cam")
 cam.CreateFocalLengthAttr(18.0)
-eye, tgt = Gf.Vec3d(1.3, -1.6, 1.25), Gf.Vec3d(0.1, -0.3, 0.55)
+eye, tgt = Gf.Vec3d(1.3, 1.6, 1.25), Gf.Vec3d(0.1, 0.3, 0.55)
 cam.AddTransformOp().Set(Gf.Matrix4d().SetLookAt(eye, tgt, Gf.Vec3d(0, 0, 1)).GetInverse())
 sc.GetRootLayer().customLayerData = {"generated_by": "smolvla-openarm/scripts/dual_orca_bake.py"}
 sc.Save()
@@ -115,10 +118,9 @@ if "--verify" in sys.argv:  # what the GUI does: open the scene, press Play, wai
     import numpy as np
     import omni.timeline
     import omni.usd
+    from app.config import ROOT
     from isaacsim.core.experimental.prims import Articulation
     from isaacsim.sensors.experimental.rtx import CameraSensor, RtxCamera
-
-    from mhh_paths import ROOT
 
     omni.usd.get_context().open_stage(str(scene_path))
     for _ in range(20):
@@ -127,7 +129,7 @@ if "--verify" in sys.argv:  # what the GUI does: open the scene, press Play, wai
     art_root = rig.find_articulation_root(stage, "/World/robot").GetPath().pathString
     shot = RtxCamera("/World/verify_cam", translations=np.array([1.3, -1.6, 1.25]),
                      orientations=np.array([1.0, 0, 0, 0]))
-    m = Gf.Matrix4d().SetLookAt(Gf.Vec3d(1.3, -1.6, 1.25), Gf.Vec3d(0.1, -0.3, 0.55), Gf.Vec3d(0, 0, 1)).GetInverse()
+    m = Gf.Matrix4d().SetLookAt(Gf.Vec3d(1.3, 1.6, 1.25), Gf.Vec3d(0.1, 0.3, 0.55), Gf.Vec3d(0, 0, 1)).GetInverse()
     q = m.ExtractRotationQuat()
     shot.set_world_poses(orientations=np.array([[q.GetReal(), *q.GetImaginary()]]))
     sens = CameraSensor(shot, resolution=(960, 720), annotators=["rgb"])

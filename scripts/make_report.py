@@ -285,7 +285,7 @@ def markdown(cells, train, execs, experts, dstats):
             f"{t['steps_per_s']:.2f}" if t["steps_per_s"] else "–",
             f"{t['peak_mem_gb_logged']:.2f}" if t["peak_mem_gb_logged"] is not None else "–",
             (f"{t['loss_first']} → {t['loss_final']}" if t["loss_final"] is not None else "–"),
-            t["note"] or ("không hoàn tất (exit %s)" % t["exit_code"] if not t["finished"] else ""),
+            t["note"] or (f"không hoàn tất (exit {t['exit_code']})" if not t["finished"] else ""),
         ]) + " |")
     L.append("")
     L.append("| model | exec | ngân sách exec/25 Hz | infer server TB (ms) | infer phía sim TB (ms) | infer phía sim max (ms) | đạt ngân sách (TB) | VRAM infer đỉnh (GiB) |")

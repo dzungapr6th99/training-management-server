@@ -1,0 +1,8 @@
+# Ghim phiên bản Rust cho mọi máy (Mac, PC Ubuntu, Jetson, Windows, CI).
+# rustup tự cài đúng bản này ở lần chạy `cargo` đầu tiên trong thư mục.
+# Yêu cầu tối thiểu: edition 2024 cần Rust >= 1.85; dependency trong Cargo.lock cần >= 1.89 (uuid 1.29.0).
+# Đổi phiên bản: sửa `channel`, chạy `cargo build --locked` và test trên ít nhất một máy trước khi commit.
+[toolchain]
+channel = "1.100.0"
+components = ["rustfmt", "clippy"]
+profile = "minimal"

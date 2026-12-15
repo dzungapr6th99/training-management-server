@@ -1,0 +1,37 @@
+{
+  "name": "robot-hand-monitor",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "node server.mjs",
+    "lint": "eslint",
+    "test:e2e": "playwright test",
+    "format": "prettier --write src next.config.ts playwright.config.ts tests/*.ts"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "@fontsource/ibm-plex-sans": "^5.3.0",
+    "fflate": "^0.8.3",
+    "lucide-react": "^1.70.0",
+    "next": "^16.4.5",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "three": "^0.187.0",
+    "urdf-loader": "^0.13.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.0",
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/three": "^0.187.0",
+    "eslint": "^9",
+    "eslint-config-next": "^16.4.5",
+    "prettier": "^3.9.10",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  }
+}

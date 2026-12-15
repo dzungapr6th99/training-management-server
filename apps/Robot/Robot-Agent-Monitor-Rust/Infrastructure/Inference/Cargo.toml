@@ -1,0 +1,26 @@
+[package]
+name = "robot-inference"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow = "1"
+robot-common-lib = { path = "../../Entities/CommonLib" }
+robot-ros-bridge = { path = "../RosBridge" }
+tokio = { version = "1", features = ["rt", "sync"] }
+# API 22 enables ort rc.12 automatic device selection, which aborts on some ORT 1.22 ARM builds.
+# Use explicit execution providers with the API 21 bindings.
+# The optional TensorRT plugin build enables API 22 and needs a newer ONNX Runtime.
+ort = { version = "=2.0.0-rc.12", default-features = false, features = ["std", "load-dynamic", "api-21", "cuda", "tensorrt"], optional = true }
+tokenizers = { version = "0.22", default-features = false, features = ["fancy-regex"], optional = true }
+rand = { version = "0.9", optional = true }
+rand_distr = { version = "0.5", optional = true }
+
+[features]
+onnx = ["dep:ort", "dep:tokenizers", "dep:rand", "dep:rand_distr"]
+onnx-tensorrt-plugin = ["onnx", "ort/api-22"]
+
+[dev-dependencies]
+tempfile = "3"
+serde_json = "1"
+tokio = { version = "1", features = ["macros"] }

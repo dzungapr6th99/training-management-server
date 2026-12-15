@@ -8,10 +8,11 @@ import { Runs, RunDetail } from './pages/Runs.jsx'
 import Evals from './pages/Evals.jsx'
 import Models, { ModelDetail } from './pages/Models.jsx'
 import Jobs from './pages/Jobs.jsx'
+import Devices from './pages/Devices.jsx'
 
 const NAV = [
   ['/', 'Tổng quan'], ['/robots', 'Robots'], ['/tasks', 'Tasks'], ['/datasets', 'Datasets'],
-  ['/runs', 'Training'], ['/jobs', 'Jobs'], ['/evals', 'Eval'], ['/models', 'Models'],
+  ['/runs', 'Training'], ['/jobs', 'Jobs'], ['/evals', 'Eval'], ['/models', 'Models'], ['/devices', 'Robot thiết bị'],
 ]
 
 export default function App() {
@@ -40,6 +41,7 @@ export default function App() {
           <Route path="/evals" element={<Evals />} />
           <Route path="/models" element={<Models />} />
           <Route path="/model" element={<ModelDetail />} />
+          <Route path="/devices" element={<Devices />} />
         </Routes>
       </main>
     </div>

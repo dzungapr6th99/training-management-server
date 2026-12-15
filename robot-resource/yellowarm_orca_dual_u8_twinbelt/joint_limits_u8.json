@@ -1,0 +1,79 @@
+{
+ "inputs": {
+  "KV": 100.0,
+  "V_bus": 48.0,
+  "I_peak_A": 31.0,
+  "Kt_Nm_A": 0.0827,
+  "tau_motor_peak_Nm": 2.5637,
+  "w_motor_noload_rad_s": 351.85837720205683,
+  "modulation": 0.7,
+  "velocity_fraction": 0.5,
+  "eta_belt": 0.95,
+  "eta_planetary": 0.9,
+  "differential_gain": "1:1 (22T/22T counted in CAD)"
+ },
+ "stages": {
+  "J1": {
+   "name": "Axis1 belt 42:113 + planetary 1+60/20",
+   "ratio": 10.761904761904763,
+   "eta": 0.855,
+   "motors": 1,
+   "effort_nm": 23.589702428571428,
+   "noload_rad_s": 32.69480496125306,
+   "velocity_rad_s": 16.34740248062653
+  },
+  "J23": {
+   "name": "Axis23 belt 42:72 + planetary 4.75",
+   "ratio": 8.142857142857142,
+   "eta": 0.855,
+   "motors": 2,
+   "effort_nm": 35.69769128571428,
+   "noload_rad_s": 43.210677902006985,
+   "velocity_rad_s": 21.605338951003493
+  },
+  "J45": {
+   "name": "Axis45 belt 42:72 + planetary 4.75",
+   "ratio": 8.142857142857142,
+   "eta": 0.855,
+   "motors": 2,
+   "effort_nm": 35.69769128571428,
+   "noload_rad_s": 43.210677902006985,
+   "velocity_rad_s": 21.605338951003493
+  },
+  "J6": {
+   "name": "forearm belt HTD3M 20:82, two motors turning the same way",
+   "ratio": 4.1,
+   "eta": 0.95,
+   "motors": 2,
+   "effort_nm": 19.971222999999995,
+   "noload_rad_s": 85.81911639074558,
+   "velocity_rad_s": 42.90955819537279
+  }
+ },
+ "joints": {
+  "1": {
+   "effort": 23.59,
+   "velocity": 16.35
+  },
+  "2": {
+   "effort": 35.7,
+   "velocity": 21.61
+  },
+  "3": {
+   "effort": 35.7,
+   "velocity": 21.61
+  },
+  "4": {
+   "effort": 35.7,
+   "velocity": 21.61
+  },
+  "5": {
+   "effort": 35.7,
+   "velocity": 21.61
+  },
+  "6": {
+   "effort": 19.97,
+   "velocity": 42.91
+  }
+ }
+}

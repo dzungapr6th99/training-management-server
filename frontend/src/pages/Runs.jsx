@@ -1,7 +1,8 @@
 import React from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { ci, num, pct, useApi } from '../api.js'
+import ExportBundleModal from '../ExportBundleModal.jsx'
+import TrainingCharts from '../TrainingCharts.jsx'
 import { Badge, KV, Load, ModelBadge, Page, Table } from '../ui.jsx'
 
 const fin = (r) => (r.finished == null ? <Badge>không rõ</Badge> : r.finished ? <Badge kind="ok">xong</Badge> : <Badge kind="warn">chưa xong</Badge>)
@@ -32,10 +33,19 @@ export function Runs() {
 export function RunDetail() {
   const { id } = useParams()
   const st = useApi(`/runs/${id}`)
-  const loss = useApi(`/runs/${id}/loss`)
+  const metrics = useApi(`/runs/${id}/metrics`)
+  const [exportModel, setExportModel] = React.useState(null)
   return (
-    <Load state={st}>{(r) => (
-      <Page crumb={<Link to="/runs">Training</Link>} title={r.id} sub={r.command ? undefined : 'Không có file tóm tắt results/train_*.json cho lần train này.'}>
+    <Load state={st}>{(r) => {
+      const finalModel = r.models.find((m) => m.status === 'final') || r.models[r.models.length - 1]
+      return (
+      <Page crumb={<Link to="/runs">Training</Link>} title={r.id}
+        sub={r.command ? undefined : 'Không có file tóm tắt results/train_*.json cho lần train này.'}
+        actions={finalModel && (
+          <button className="btn primary" onClick={() => setExportModel(finalModel)}>
+            📦 Export Bundle ({finalModel.checkpoint || 'final'})
+          </button>
+        )}>
         <div className="panel">
           <KV items={[
             ['Loại model', <ModelBadge t={r.model_type} />],
@@ -51,28 +61,20 @@ export function RunDetail() {
           ]} />
         </div>
 
-        <h2>Đường loss</h2>
-        <Load state={loss}>{(l) => (l.points.length ? (
-          <div className="panel" style={{ height: 300 }}>
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={l.points.map(([s, v]) => ({ step: s, loss: v }))} margin={{ left: 0, right: 16, top: 6, bottom: 0 }}>
-                <CartesianGrid stroke="var(--line)" strokeDasharray="3 3" />
-                <XAxis dataKey="step" tick={{ fill: 'var(--muted)', fontSize: 12 }} tickFormatter={(v) => (v >= 1000 ? v / 1000 + 'K' : v)} />
-                <YAxis scale="log" domain={['auto', 'auto']} tick={{ fill: 'var(--muted)', fontSize: 12 }} width={50} />
-                <Tooltip formatter={(v) => v} labelFormatter={(v) => 'step ' + v} contentStyle={{ background: 'var(--panel)', border: '1px solid var(--line)' }} />
-                <Line type="monotone" dataKey="loss" stroke="var(--accent)" dot={false} strokeWidth={2} isAnimationActive={false} />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-        ) : <div className="panel muted">Không tìm thấy dòng loss trong logs/train_{r.id}*.log.</div>)}</Load>
-        <p className="muted small">Trục loss dùng thang log. Dữ liệu đọc từ log train (gộp cả log resume).</p>
+        <h2>Đồ thị huấn luyện (Loss · Mức giảm loss · Gradient Norm · LR)</h2>
+        <Load state={metrics}>{(m) => <TrainingCharts data={m} />}</Load>
 
         <h2>Checkpoint ({r.models.length})</h2>
         <Table empty="Không có checkpoint" rows={r.models} cols={[
-          { h: 'Model', r: (m) => <code>{m.id}</code> },
+          { h: 'Model', r: (m) => <Link to={`/model?id=${encodeURIComponent(m.id)}`}><code>{m.id}</code></Link> },
           { h: 'Bản', r: (m) => <Badge kind={m.status === 'final' ? 'ok' : ''}>{m.status === 'final' ? 'cuối' : 'trung gian'}</Badge> },
           { h: 'State/Action', n: true, r: (m) => `${m.state_dim}/${m.action_dim}` },
           { h: 'Chunk / n_action_steps', n: true, r: (m) => `${m.chunk_size ?? '—'} / ${m.n_action_steps ?? '—'}` },
+          { h: '', r: (m) => (
+            <button className="btn sm primary" onClick={() => setExportModel(m)}>
+              📦 Export Bundle
+            </button>
+          ) },
         ]} />
 
         <h2>Kết quả eval của run này ({r.evals.length})</h2>
@@ -83,7 +85,9 @@ export function RunDetail() {
           { h: 'Thành công', n: true, r: (e) => `${e.k}/${e.n} = ${pct(e.rate)}` },
           { h: 'Wilson 95%', n: true, r: (e) => ci(e.lo, e.hi) },
         ]} />
+        {exportModel && <ExportBundleModal model={exportModel} onClose={() => setExportModel(null)} />}
       </Page>
-    )}</Load>
+      )
+    }}</Load>
   )
 }

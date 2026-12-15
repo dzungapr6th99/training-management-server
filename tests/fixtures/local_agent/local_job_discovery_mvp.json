@@ -1,0 +1,16 @@
+{
+  "cases": [
+    {"id":"jobs-01","question":"Eval đang chạy đến đâu?","jobs":[[77,"eval","running"]],"contains":["#77","eval","2/30"],"reads":true,"job":77},
+    {"id":"jobs-02","question":"Eval chạy xong chưa?","jobs":[[78,"train","running"],[74,"eval","succeeded"]],"contains":["#78","train","#74","run-001/020000"],"reads":false,"job":74},
+    {"id":"jobs-03","question":"Eval này tới đâu rồi?","jobs":[[78,"train","running"],[73,"eval","failed"]],"contains":["#78","Không có job eval Dev đã hoàn thành"],"reads":false,"job":null},
+    {"id":"jobs-04","question":"Liệt kê các job đang chạy và đã xong","jobs":[[80,"eval","running"],[79,"eval","queued"],[74,"eval","succeeded"]],"contains":["#80","#79","nhiều job eval"],"reads":false,"job":null},
+    {"id":"jobs-05","question":"Có gì đang chạy không?","jobs":[],"contains":["không có job đang chạy","Không có job eval Dev đã hoàn thành"],"reads":false,"job":null},
+    {"id":"jobs-06","question":"Xem kết quả eval đã xong gần nhất","jobs":[[74,"eval","succeeded"],[75,"eval","failed"]],"contains":["#74","0/1"],"reads":true,"job":74},
+    {"id":"jobs-07","question":"Mở job #74","jobs":[[74,"eval","succeeded"]],"contains":["mở trang job #74"],"reads":false,"job":74,"navigate":true},
+    {"id":"jobs-08","question":"Mở job #999","jobs":[[74,"eval","succeeded"]],"contains":["Không tìm thấy job #999"],"reads":false,"job":null},
+    {"id":"jobs-09","question":"sang","history":"User: Eval đang chạy đến đâu?\nAgent: Mở trang job #77 để xem chi tiết?","jobs":[[77,"eval","running"]],"contains":["mở trang job #77"],"reads":false,"job":77,"navigate":true},
+    {"id":"jobs-10","question":"xem kết quả","history":"User: Eval chạy xong chưa?\nAgent: Xem kết quả job #74 đã hoàn thành gần nhất?","jobs":[[74,"eval","succeeded"]],"contains":["#74","0/1"],"reads":true,"job":74},
+    {"id":"jobs-11","question":"Eval đang chạy đến đâu?","jobs":[[77,"eval","queued"],[74,"eval","succeeded"]],"contains":["#77","đang chờ"],"reads":false,"job":77},
+    {"id":"jobs-12","question":"evaluation chạy đến đâu rồi\\","jobs":[[78,"eval","running"]],"contains":["#78","2/30"],"reads":true,"job":78}
+  ]
+}

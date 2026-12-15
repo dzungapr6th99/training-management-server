@@ -23,7 +23,10 @@ args, _ = ap.parse_known_args()
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from mhh_paths import ROOT  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))  # app.config: paths from .env
+from app.config import ROOT  # noqa: E402
 
 OUTD = ROOT / "logs" / "gr1_view" / args.demo
 GR1 = ROOT / "datasets" / "external" / "gr1"
@@ -54,21 +57,20 @@ from isaacsim import SimulationApp  # noqa: E402
 
 app = SimulationApp({"headless": not args.no_headless})
 
+import dual_orca_rig as rig  # noqa: E402
+import isaacsim.core.experimental.utils.stage as stage_utils  # noqa: E402
 import numpy as np  # noqa: E402
 import omni.timeline  # noqa: E402
 import omni.usd  # noqa: E402
-import isaacsim.core.experimental.utils.stage as stage_utils  # noqa: E402
+from app.config import dual_import_usd  # noqa: E402
+from embodiment import Embodiment  # noqa: E402
+from gr1_retarget import h5  # noqa: E402
 from isaacsim.core.experimental.objects import Cube, DistantLight, DomeLight, GroundPlane, Sphere  # noqa: E402
 from isaacsim.core.experimental.prims import Articulation, GeomPrim  # noqa: E402
 from isaacsim.core.simulation_manager import SimulationManager  # noqa: E402
 from isaacsim.sensors.experimental.rtx import CameraSensor, RtxCamera  # noqa: E402
 from PIL import Image  # noqa: E402
 from pxr import Gf, UsdGeom, UsdPhysics  # noqa: E402
-
-import dual_orca_rig as rig  # noqa: E402
-from embodiment import Embodiment  # noqa: E402
-from gr1_retarget import h5  # noqa: E402
-from mhh_paths import dual_import_usd  # noqa: E402
 
 E = Embodiment()
 r = np.load(GR1 / "retarget" / f"{args.demo}.npz")
@@ -103,7 +105,7 @@ def slab(path, centre, size, color):
 
 
 def ball(path, r_, color):
-    s = Sphere(path, radii=r_)
+    Sphere(path, radii=r_)
     UsdGeom.Gprim(stage.GetPrimAtPath(path)).CreateDisplayColorAttr([Gf.Vec3f(*color)])
     return GeomPrim(path)
 

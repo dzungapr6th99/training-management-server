@@ -90,8 +90,8 @@ if [ "$HAVE_LEROBOT" = 1 ]; then echo "[train-env] lerobot: already installed"; 
     echo "[train-env] installing lerobot[smolvla] from vendor/lerobot"
     "$PY" -m pip install -e "$ROOT/vendor/lerobot[smolvla]" -c "$CONSTRAINTS"
   else
-    echo "[train-env] installing lerobot[smolvla] 0.6.2 from PyPI (vendor/lerobot not found)"
-    "$PY" -m pip install "lerobot[smolvla]==0.6.2" -c "$CONSTRAINTS"
+    echo "[train-env] installing lerobot[smolvla] 0.6.1 from PyPI (vendor/lerobot not found)"
+    "$PY" -m pip install "lerobot[smolvla]==0.6.1" -c "$CONSTRAINTS"
   fi
 fi
 rm -f "$CONSTRAINTS"

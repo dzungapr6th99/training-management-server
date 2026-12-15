@@ -1,0 +1,1685 @@
+{
+ "schema": "showcase-v1",
+ "generated_at": "2026-11-21T16:59:51",
+ "dataset": {
+  "id": "dual_orca_pick_v1_all",
+  "robot_type": "yellowarm_two_orca_isaac",
+  "episodes": 200,
+  "frames": 26669,
+  "fps": 25.0,
+  "n_tasks": 4,
+  "state_dim": 18,
+  "action_dim": 18,
+  "size_bytes": 215777130,
+  "cameras": 3
+ },
+ "clip": {
+  "file": "media/episode.mp4",
+  "episode": 0,
+  "task": "pick up the blue cube",
+  "seconds": 4.84,
+  "cameras": [
+   "camera1",
+   "camera2",
+   "camera3"
+  ]
+ },
+ "training": {
+  "id": "act_dual_orca_v1_30k",
+  "model_type": "act",
+  "steps": 30000,
+  "batch_size": 8,
+  "wall_hours": 1.205,
+  "peak_mem_gb": 1.61,
+  "loss_first": 6.286,
+  "final_loss": 0.0306,
+  "loss": [
+   [
+    200,
+    6.286
+   ],
+   [
+    400,
+    2.798
+   ],
+   [
+    600,
+    2.381
+   ],
+   [
+    800,
+    2.08
+   ],
+   [
+    1000,
+    1.483
+   ],
+   [
+    2000,
+    0.882
+   ],
+   [
+    3000,
+    0.52
+   ],
+   [
+    4000,
+    0.314
+   ],
+   [
+    5000,
+    0.216
+   ],
+   [
+    6000,
+    0.163
+   ],
+   [
+    7000,
+    0.131
+   ],
+   [
+    8000,
+    0.11
+   ],
+   [
+    9000,
+    0.096
+   ],
+   [
+    10000,
+    0.086
+   ],
+   [
+    11000,
+    0.075
+   ],
+   [
+    12000,
+    0.068
+   ],
+   [
+    13000,
+    0.063
+   ],
+   [
+    14000,
+    0.057
+   ],
+   [
+    15000,
+    0.052
+   ],
+   [
+    16000,
+    0.049
+   ],
+   [
+    17000,
+    0.048
+   ],
+   [
+    18000,
+    0.044
+   ],
+   [
+    19000,
+    0.043
+   ],
+   [
+    20000,
+    0.04
+   ],
+   [
+    21000,
+    0.039
+   ],
+   [
+    22000,
+    0.038
+   ],
+   [
+    23000,
+    0.036
+   ],
+   [
+    24000,
+    0.035
+   ],
+   [
+    25000,
+    0.033
+   ],
+   [
+    26000,
+    0.033
+   ],
+   [
+    27000,
+    0.031
+   ],
+   [
+    28000,
+    0.032
+   ],
+   [
+    29000,
+    0.031
+   ],
+   [
+    30000,
+    0.03
+   ]
+  ]
+ },
+ "sim": [
+  {
+   "tag": "expert_dual_orca_v1_n50",
+   "label": "Chuyên gia (script sinh dữ liệu)",
+   "family": "expert",
+   "model_id": null,
+   "n": 50,
+   "k": 50,
+   "lo": 0.9286,
+   "hi": 1.0,
+   "infer_ms": null,
+   "infer_ms_max": null,
+   "seeds": [
+    [
+     100000,
+     1
+    ],
+    [
+     100001,
+     1
+    ],
+    [
+     100002,
+     1
+    ],
+    [
+     100003,
+     1
+    ],
+    [
+     100004,
+     1
+    ],
+    [
+     100005,
+     1
+    ],
+    [
+     100006,
+     1
+    ],
+    [
+     100007,
+     1
+    ],
+    [
+     100008,
+     1
+    ],
+    [
+     100009,
+     1
+    ],
+    [
+     100010,
+     1
+    ],
+    [
+     100011,
+     1
+    ],
+    [
+     100012,
+     1
+    ],
+    [
+     100013,
+     1
+    ],
+    [
+     100014,
+     1
+    ],
+    [
+     100015,
+     1
+    ],
+    [
+     100016,
+     1
+    ],
+    [
+     100017,
+     1
+    ],
+    [
+     100018,
+     1
+    ],
+    [
+     100019,
+     1
+    ],
+    [
+     100020,
+     1
+    ],
+    [
+     100021,
+     1
+    ],
+    [
+     100022,
+     1
+    ],
+    [
+     100023,
+     1
+    ],
+    [
+     100024,
+     1
+    ],
+    [
+     100025,
+     1
+    ],
+    [
+     100026,
+     1
+    ],
+    [
+     100027,
+     1
+    ],
+    [
+     100028,
+     1
+    ],
+    [
+     100029,
+     1
+    ],
+    [
+     100030,
+     1
+    ],
+    [
+     100031,
+     1
+    ],
+    [
+     100032,
+     1
+    ],
+    [
+     100033,
+     1
+    ],
+    [
+     100034,
+     1
+    ],
+    [
+     100035,
+     1
+    ],
+    [
+     100036,
+     1
+    ],
+    [
+     100037,
+     1
+    ],
+    [
+     100038,
+     1
+    ],
+    [
+     100039,
+     1
+    ],
+    [
+     100040,
+     1
+    ],
+    [
+     100041,
+     1
+    ],
+    [
+     100042,
+     1
+    ],
+    [
+     100043,
+     1
+    ],
+    [
+     100044,
+     1
+    ],
+    [
+     100045,
+     1
+    ],
+    [
+     100046,
+     1
+    ],
+    [
+     100047,
+     1
+    ],
+    [
+     100048,
+     1
+    ],
+    [
+     100049,
+     1
+    ]
+   ]
+  },
+  {
+   "tag": "act_dual_orca_v1_30k_n50",
+   "label": "ACT bản gốc",
+   "family": "act",
+   "model_id": "act_dual_orca_v1_30k/030000",
+   "n": 50,
+   "k": 48,
+   "lo": 0.8654,
+   "hi": 0.989,
+   "infer_ms": 37.58,
+   "infer_ms_max": 460.1,
+   "seeds": [
+    [
+     100000,
+     1
+    ],
+    [
+     100001,
+     1
+    ],
+    [
+     100002,
+     1
+    ],
+    [
+     100003,
+     1
+    ],
+    [
+     100004,
+     1
+    ],
+    [
+     100005,
+     1
+    ],
+    [
+     100006,
+     1
+    ],
+    [
+     100007,
+     1
+    ],
+    [
+     100008,
+     1
+    ],
+    [
+     100009,
+     1
+    ],
+    [
+     100010,
+     1
+    ],
+    [
+     100011,
+     1
+    ],
+    [
+     100012,
+     1
+    ],
+    [
+     100013,
+     1
+    ],
+    [
+     100014,
+     1
+    ],
+    [
+     100015,
+     1
+    ],
+    [
+     100016,
+     1
+    ],
+    [
+     100017,
+     1
+    ],
+    [
+     100018,
+     1
+    ],
+    [
+     100019,
+     1
+    ],
+    [
+     100020,
+     1
+    ],
+    [
+     100021,
+     1
+    ],
+    [
+     100022,
+     1
+    ],
+    [
+     100023,
+     1
+    ],
+    [
+     100024,
+     1
+    ],
+    [
+     100025,
+     1
+    ],
+    [
+     100026,
+     1
+    ],
+    [
+     100027,
+     1
+    ],
+    [
+     100028,
+     1
+    ],
+    [
+     100029,
+     1
+    ],
+    [
+     100030,
+     0
+    ],
+    [
+     100031,
+     1
+    ],
+    [
+     100032,
+     1
+    ],
+    [
+     100033,
+     1
+    ],
+    [
+     100034,
+     1
+    ],
+    [
+     100035,
+     1
+    ],
+    [
+     100036,
+     1
+    ],
+    [
+     100037,
+     1
+    ],
+    [
+     100038,
+     1
+    ],
+    [
+     100039,
+     1
+    ],
+    [
+     100040,
+     1
+    ],
+    [
+     100041,
+     1
+    ],
+    [
+     100042,
+     1
+    ],
+    [
+     100043,
+     1
+    ],
+    [
+     100044,
+     0
+    ],
+    [
+     100045,
+     1
+    ],
+    [
+     100046,
+     1
+    ],
+    [
+     100047,
+     1
+    ],
+    [
+     100048,
+     1
+    ],
+    [
+     100049,
+     1
+    ]
+   ]
+  },
+  {
+   "tag": "act_dual_orca_v1_30k_masked_n50",
+   "label": "ACT bản đã che",
+   "family": "act",
+   "model_id": "act_dual_orca_v1_30k_masked/030000",
+   "n": 50,
+   "k": 49,
+   "lo": 0.895,
+   "hi": 0.9965,
+   "infer_ms": 40.47,
+   "infer_ms_max": 439.42,
+   "seeds": [
+    [
+     100000,
+     1
+    ],
+    [
+     100001,
+     1
+    ],
+    [
+     100002,
+     1
+    ],
+    [
+     100003,
+     1
+    ],
+    [
+     100004,
+     1
+    ],
+    [
+     100005,
+     1
+    ],
+    [
+     100006,
+     1
+    ],
+    [
+     100007,
+     1
+    ],
+    [
+     100008,
+     1
+    ],
+    [
+     100009,
+     1
+    ],
+    [
+     100010,
+     1
+    ],
+    [
+     100011,
+     1
+    ],
+    [
+     100012,
+     1
+    ],
+    [
+     100013,
+     1
+    ],
+    [
+     100014,
+     1
+    ],
+    [
+     100015,
+     1
+    ],
+    [
+     100016,
+     1
+    ],
+    [
+     100017,
+     1
+    ],
+    [
+     100018,
+     1
+    ],
+    [
+     100019,
+     1
+    ],
+    [
+     100020,
+     1
+    ],
+    [
+     100021,
+     1
+    ],
+    [
+     100022,
+     1
+    ],
+    [
+     100023,
+     1
+    ],
+    [
+     100024,
+     1
+    ],
+    [
+     100025,
+     1
+    ],
+    [
+     100026,
+     1
+    ],
+    [
+     100027,
+     1
+    ],
+    [
+     100028,
+     1
+    ],
+    [
+     100029,
+     1
+    ],
+    [
+     100030,
+     1
+    ],
+    [
+     100031,
+     1
+    ],
+    [
+     100032,
+     1
+    ],
+    [
+     100033,
+     1
+    ],
+    [
+     100034,
+     1
+    ],
+    [
+     100035,
+     1
+    ],
+    [
+     100036,
+     1
+    ],
+    [
+     100037,
+     1
+    ],
+    [
+     100038,
+     1
+    ],
+    [
+     100039,
+     1
+    ],
+    [
+     100040,
+     1
+    ],
+    [
+     100041,
+     1
+    ],
+    [
+     100042,
+     1
+    ],
+    [
+     100043,
+     1
+    ],
+    [
+     100044,
+     0
+    ],
+    [
+     100045,
+     1
+    ],
+    [
+     100046,
+     1
+    ],
+    [
+     100047,
+     1
+    ],
+    [
+     100048,
+     1
+    ],
+    [
+     100049,
+     1
+    ]
+   ]
+  },
+  {
+   "tag": "smolvla_dual_orca_v1_30k_n50",
+   "label": "SmolVLA bản gốc",
+   "family": "smolvla",
+   "model_id": "smolvla_dual_orca_v1_30k/030000",
+   "n": 50,
+   "k": 45,
+   "lo": 0.7864,
+   "hi": 0.9565,
+   "infer_ms": 573.74,
+   "infer_ms_max": 1091.48,
+   "seeds": [
+    [
+     100000,
+     1
+    ],
+    [
+     100001,
+     1
+    ],
+    [
+     100002,
+     1
+    ],
+    [
+     100003,
+     1
+    ],
+    [
+     100004,
+     1
+    ],
+    [
+     100005,
+     1
+    ],
+    [
+     100006,
+     1
+    ],
+    [
+     100007,
+     1
+    ],
+    [
+     100008,
+     1
+    ],
+    [
+     100009,
+     1
+    ],
+    [
+     100010,
+     1
+    ],
+    [
+     100011,
+     1
+    ],
+    [
+     100012,
+     1
+    ],
+    [
+     100013,
+     1
+    ],
+    [
+     100014,
+     0
+    ],
+    [
+     100015,
+     1
+    ],
+    [
+     100016,
+     1
+    ],
+    [
+     100017,
+     1
+    ],
+    [
+     100018,
+     1
+    ],
+    [
+     100019,
+     1
+    ],
+    [
+     100020,
+     1
+    ],
+    [
+     100021,
+     1
+    ],
+    [
+     100022,
+     0
+    ],
+    [
+     100023,
+     1
+    ],
+    [
+     100024,
+     1
+    ],
+    [
+     100025,
+     0
+    ],
+    [
+     100026,
+     1
+    ],
+    [
+     100027,
+     1
+    ],
+    [
+     100028,
+     1
+    ],
+    [
+     100029,
+     1
+    ],
+    [
+     100030,
+     1
+    ],
+    [
+     100031,
+     1
+    ],
+    [
+     100032,
+     0
+    ],
+    [
+     100033,
+     1
+    ],
+    [
+     100034,
+     1
+    ],
+    [
+     100035,
+     1
+    ],
+    [
+     100036,
+     1
+    ],
+    [
+     100037,
+     1
+    ],
+    [
+     100038,
+     1
+    ],
+    [
+     100039,
+     1
+    ],
+    [
+     100040,
+     0
+    ],
+    [
+     100041,
+     1
+    ],
+    [
+     100042,
+     1
+    ],
+    [
+     100043,
+     1
+    ],
+    [
+     100044,
+     1
+    ],
+    [
+     100045,
+     1
+    ],
+    [
+     100046,
+     1
+    ],
+    [
+     100047,
+     1
+    ],
+    [
+     100048,
+     1
+    ],
+    [
+     100049,
+     1
+    ]
+   ]
+  },
+  {
+   "tag": "smolvla_dual_orca_v1_30k_masked_n50",
+   "label": "SmolVLA bản đã che",
+   "family": "smolvla",
+   "model_id": "smolvla_dual_orca_v1_30k_masked/030000",
+   "n": 50,
+   "k": 50,
+   "lo": 0.9286,
+   "hi": 1.0,
+   "infer_ms": 644.84,
+   "infer_ms_max": 2400.87,
+   "seeds": [
+    [
+     100000,
+     1
+    ],
+    [
+     100001,
+     1
+    ],
+    [
+     100002,
+     1
+    ],
+    [
+     100003,
+     1
+    ],
+    [
+     100004,
+     1
+    ],
+    [
+     100005,
+     1
+    ],
+    [
+     100006,
+     1
+    ],
+    [
+     100007,
+     1
+    ],
+    [
+     100008,
+     1
+    ],
+    [
+     100009,
+     1
+    ],
+    [
+     100010,
+     1
+    ],
+    [
+     100011,
+     1
+    ],
+    [
+     100012,
+     1
+    ],
+    [
+     100013,
+     1
+    ],
+    [
+     100014,
+     1
+    ],
+    [
+     100015,
+     1
+    ],
+    [
+     100016,
+     1
+    ],
+    [
+     100017,
+     1
+    ],
+    [
+     100018,
+     1
+    ],
+    [
+     100019,
+     1
+    ],
+    [
+     100020,
+     1
+    ],
+    [
+     100021,
+     1
+    ],
+    [
+     100022,
+     1
+    ],
+    [
+     100023,
+     1
+    ],
+    [
+     100024,
+     1
+    ],
+    [
+     100025,
+     1
+    ],
+    [
+     100026,
+     1
+    ],
+    [
+     100027,
+     1
+    ],
+    [
+     100028,
+     1
+    ],
+    [
+     100029,
+     1
+    ],
+    [
+     100030,
+     1
+    ],
+    [
+     100031,
+     1
+    ],
+    [
+     100032,
+     1
+    ],
+    [
+     100033,
+     1
+    ],
+    [
+     100034,
+     1
+    ],
+    [
+     100035,
+     1
+    ],
+    [
+     100036,
+     1
+    ],
+    [
+     100037,
+     1
+    ],
+    [
+     100038,
+     1
+    ],
+    [
+     100039,
+     1
+    ],
+    [
+     100040,
+     1
+    ],
+    [
+     100041,
+     1
+    ],
+    [
+     100042,
+     1
+    ],
+    [
+     100043,
+     1
+    ],
+    [
+     100044,
+     1
+    ],
+    [
+     100045,
+     1
+    ],
+    [
+     100046,
+     1
+    ],
+    [
+     100047,
+     1
+    ],
+    [
+     100048,
+     1
+    ],
+    [
+     100049,
+     1
+    ]
+   ]
+  }
+ ],
+ "gate1": {
+  "model_id": "act_dual_orca_v1_30k/030000",
+  "checks": [
+   {
+    "name": "dataset_stats",
+    "label": "Thống kê chuẩn hóa của dataset",
+    "status": "pass",
+    "reason": "Dataset 'dual_orca_pick_v1_all' có thống kê chuẩn hóa"
+   },
+   {
+    "name": "dataset_current",
+    "label": "Dataset là bản đang dùng",
+    "status": "pass",
+    "reason": "'dual_orca_pick_v1_all' đang dùng (ok)"
+   },
+   {
+    "name": "dims_match",
+    "label": "Số chiều state / action khớp robot",
+    "status": "pass",
+    "reason": "state 18-D, action 18-D khớp 'yellowarm_orca_dual'"
+   },
+   {
+    "name": "cameras_match",
+    "label": "Danh sách camera khớp robot",
+    "status": "pass",
+    "reason": "3 camera khớp robot"
+   },
+   {
+    "name": "image_resolution",
+    "label": "Độ phân giải ảnh khớp dataset (hoặc có resize)",
+    "status": "pass",
+    "reason": "3 camera cùng độ phân giải"
+   },
+   {
+    "name": "robot_assets",
+    "label": "Asset sim của robot (cho kiểm tra trên thiết bị)",
+    "status": "pass",
+    "reason": "Có URDF và USD"
+   },
+   {
+    "name": "joint_convention",
+    "label": "Quy ước khớp, dấu gripper, giới hạn",
+    "status": "warn",
+    "reason": "18 cột khớp 'arm_synergy_v1' của yellowarm_two_orca_v1; gripper 2 cột trong [0, 1] (mức nắm: 0 mở, 1 nắm — nghĩa theo tên cột như sim gốc, chưa có metadata để xác minh); 25 Hz; action trong giới hạn sim. Cảnh báo: chỉ hợp lệ nhờ sim_overrides, ngoài giới hạn URDF gốc: left_yellowarm_joint1 action 0.000..0.000 ngoài [-6.144, -0.140]; right_yellowarm_joint1 action 0.478..1.556 ngoài [-6.144, -0.140]. Robot thật cần cộng source_angle_offsets_rad (4 khớp, vd left_yellowarm_joint1 +1.571, left_yellowarm_joint7 +1.571), chưa kiểm được"
+   },
+   {
+    "name": "state_variance",
+    "label": "Đầu vào state có phương sai ~0 lúc huấn luyện",
+    "status": "warn",
+    "reason": "9/18 chiều state có độ lệch chuẩn < 0.001 lúc huấn luyện (left_yellowarm_joint1, left_yellowarm_joint2, left_yellowarm_joint3, left_yellowarm_joint4 (+5)): nhiễu cảm biến 0.01 rad vào model thành ~1e+06 sau chuẩn hóa. Sim gửi đúng số nên eval và kiểm tra trên thiết bị không thấy; robot thật có nhiễu"
+   },
+   {
+    "name": "deploy_build",
+    "label": "Bản nén so với bản gốc",
+    "status": "skip",
+    "reason": "Chưa nối script so sánh bản triển khai vào kiểm tra tĩnh (bản đầu chỉ kiểm metadata)"
+   }
+  ],
+  "masked_checks": [
+   {
+    "name": "dataset_stats",
+    "label": "Thống kê chuẩn hóa của dataset",
+    "status": "pass",
+    "reason": "Dataset 'dual_orca_pick_v1_all' có thống kê chuẩn hóa"
+   },
+   {
+    "name": "dataset_current",
+    "label": "Dataset là bản đang dùng",
+    "status": "pass",
+    "reason": "'dual_orca_pick_v1_all' đang dùng (ok)"
+   },
+   {
+    "name": "dims_match",
+    "label": "Số chiều state / action khớp robot",
+    "status": "pass",
+    "reason": "state 18-D, action 18-D khớp 'yellowarm_orca_dual'"
+   },
+   {
+    "name": "cameras_match",
+    "label": "Danh sách camera khớp robot",
+    "status": "pass",
+    "reason": "3 camera khớp robot"
+   },
+   {
+    "name": "image_resolution",
+    "label": "Độ phân giải ảnh khớp dataset (hoặc có resize)",
+    "status": "pass",
+    "reason": "3 camera cùng độ phân giải"
+   },
+   {
+    "name": "robot_assets",
+    "label": "Asset sim của robot (cho kiểm tra trên thiết bị)",
+    "status": "pass",
+    "reason": "Có URDF và USD"
+   },
+   {
+    "name": "joint_convention",
+    "label": "Quy ước khớp, dấu gripper, giới hạn",
+    "status": "warn",
+    "reason": "18 cột khớp 'arm_synergy_v1' của yellowarm_two_orca_v1; gripper 2 cột trong [0, 1] (mức nắm: 0 mở, 1 nắm — nghĩa theo tên cột như sim gốc, chưa có metadata để xác minh); 25 Hz; action trong giới hạn sim. Cảnh báo: chỉ hợp lệ nhờ sim_overrides, ngoài giới hạn URDF gốc: left_yellowarm_joint1 action 0.000..0.000 ngoài [-6.144, -0.140]; right_yellowarm_joint1 action 0.478..1.556 ngoài [-6.144, -0.140]. Robot thật cần cộng source_angle_offsets_rad (4 khớp, vd left_yellowarm_joint1 +1.571, left_yellowarm_joint7 +1.571), chưa kiểm được"
+   },
+   {
+    "name": "state_variance",
+    "label": "Đầu vào state có phương sai ~0 lúc huấn luyện",
+    "status": "pass",
+    "reason": "18 chiều state đều có độ lệch chuẩn ≥ 0.001 hoặc đã che; 9 chiều đã che (left_yellowarm_joint1, left_yellowarm_joint2, left_yellowarm_joint3, left_yellowarm_joint4 (+5))"
+   },
+   {
+    "name": "deploy_build",
+    "label": "Bản nén so với bản gốc",
+    "status": "skip",
+    "reason": "Chưa nối script so sánh bản triển khai vào kiểm tra tĩnh (bản đầu chỉ kiểm metadata)"
+   }
+  ]
+ },
+ "fr3": {
+  "level": "screening",
+  "labels": [
+   "Kết quả trong sim; không suy ra tỉ lệ ngoài thật.",
+   "Yếu tố chèn giữa sim và model là xấp xỉ 2D của hiện tượng vật lý (độ sáng ảnh ≈ ánh sáng cảnh, dịch khung ≈ lệch camera).",
+   "Suite dưới 81 lần thử: chưa đủ lần thử để kết luận; chỉ dùng để tìm mảng yếu."
+  ],
+  "suites": [
+   {
+    "suite": "nominal",
+    "factor": null,
+    "original": {
+     "k": 20,
+     "n": 20,
+     "wilson95": [
+      0.8388698745050667,
+      1.0
+     ]
+    },
+    "masked": {
+     "k": 20,
+     "n": 20,
+     "wilson95": [
+      0.8388698745050667,
+      1.0
+     ]
+    }
+   },
+   {
+    "suite": "ood_obs_noise",
+    "factor": "obs_noise",
+    "original": {
+     "k": 0,
+     "n": 20,
+     "wilson95": [
+      -1.3877787807814457e-17,
+      0.16113012549493322
+     ]
+    },
+    "masked": {
+     "k": 19,
+     "n": 20,
+     "wilson95": [
+      0.7638641064874331,
+      0.9911187805671268
+     ]
+    }
+   },
+   {
+    "suite": "ood_image_color_shift",
+    "factor": "image_color_shift",
+    "original": {
+     "k": 20,
+     "n": 20,
+     "wilson95": [
+      0.8388698745050667,
+      1.0
+     ]
+    },
+    "masked": {
+     "k": 19,
+     "n": 20,
+     "wilson95": [
+      0.7638641064874331,
+      0.9911187805671268
+     ]
+    }
+   },
+   {
+    "suite": "ood_image_brightness",
+    "factor": "image_brightness",
+    "original": {
+     "k": 11,
+     "n": 20,
+     "wilson95": [
+      0.3420820083075997,
+      0.7418049791429071
+     ]
+    },
+    "masked": {
+     "k": 11,
+     "n": 20,
+     "wilson95": [
+      0.3420820083075997,
+      0.7418049791429071
+     ]
+    }
+   },
+   {
+    "suite": "ood_image_shift",
+    "factor": "image_shift",
+    "original": {
+     "k": 10,
+     "n": 20,
+     "wilson95": [
+      0.2992949144298199,
+      0.7007050855701801
+     ]
+    },
+    "masked": {
+     "k": 9,
+     "n": 20,
+     "wilson95": [
+      0.25819502085709295,
+      0.6579179916924003
+     ]
+    }
+   },
+   {
+    "suite": "ood_action_delay",
+    "factor": "action_delay",
+    "original": {
+     "k": 8,
+     "n": 20,
+     "wilson95": [
+      0.21880396741419272,
+      0.613422057684794
+     ]
+    },
+    "masked": {
+     "k": 7,
+     "n": 20,
+     "wilson95": [
+      0.18118954786794464,
+      0.5671494897805354
+     ]
+    }
+   },
+   {
+    "suite": "ood_image_noise",
+    "factor": "image_noise",
+    "original": {
+     "k": 4,
+     "n": 20,
+     "wilson95": [
+      0.0806563532712,
+      0.41602172202575993
+     ]
+    },
+    "masked": {
+     "k": 5,
+     "n": 20,
+     "wilson95": [
+      0.11186005278940309,
+      0.4687050099580636
+     ]
+    }
+   },
+   {
+    "suite": "ood_image_blur",
+    "factor": "image_blur",
+    "original": {
+     "k": 0,
+     "n": 20,
+     "wilson95": [
+      -1.3877787807814457e-17,
+      0.16113012549493322
+     ]
+    },
+    "masked": {
+     "k": 0,
+     "n": 20,
+     "wilson95": [
+      -1.3877787807814457e-17,
+      0.16113012549493322
+     ]
+    }
+   },
+   {
+    "suite": "ood_action_noise",
+    "factor": "action_noise",
+    "original": {
+     "k": 0,
+     "n": 20,
+     "wilson95": [
+      -1.3877787807814457e-17,
+      0.16113012549493322
+     ]
+    },
+    "masked": {
+     "k": 1,
+     "n": 20,
+     "wilson95": [
+      0.008881219432873136,
+      0.23613589351256675
+     ]
+    }
+   }
+  ]
+ },
+ "gate2": [
+  {
+   "run_id": "act_v1_30k_masked__agx-orin-32__20261121",
+   "model_id": "act_dual_orca_v1_30k_masked/030000",
+   "bundle_version": "v1-30k-masked-2026-11-20",
+   "device": "Jetson AGX Orin 32 GB (30 W)",
+   "ros_distro": "humble",
+   "operator": "Phạm Ngọc Long",
+   "ran_at": "2026-11-21T01:11:10",
+   "n": 50,
+   "k": 46,
+   "rate": 0.92,
+   "lo": 0.8116,
+   "hi": 0.9685,
+   "seed_first": 100000,
+   "seed_last": 100049,
+   "failed_seeds": [
+    100007,
+    100030,
+    100035,
+    100044
+   ],
+   "hand_dist_median_m": 0.0382,
+   "infer_ms_median": 117.41,
+   "infer_ms_p95": 121.27,
+   "verdict": "pass",
+   "reasons": []
+  },
+  {
+   "run_id": "act_v1_30k_masked__agx-orin-64__20261120",
+   "model_id": "act_dual_orca_v1_30k_masked/030000",
+   "bundle_version": "v1-30k-masked-2026-11-20",
+   "device": "Jetson AGX Orin 64 GB",
+   "ros_distro": "jazzy",
+   "operator": "Nguyễn Tuấn Dũng",
+   "ran_at": "2026-11-20T12:52:43",
+   "n": 50,
+   "k": 47,
+   "rate": 0.94,
+   "lo": 0.8378,
+   "hi": 0.9794,
+   "seed_first": 100000,
+   "seed_last": 100049,
+   "failed_seeds": [
+    100020,
+    100023,
+    100044
+   ],
+   "hand_dist_median_m": 0.0391,
+   "infer_ms_median": null,
+   "infer_ms_p95": null,
+   "verdict": "warn",
+   "reasons": [
+    "lượt này không ghi độ trễ suy luận trên Jetson: chưa kiểm được p95 ≤ 200 ms"
+   ]
+  },
+  {
+   "run_id": "act_v1_30k__agx-orin-64__20261119",
+   "model_id": "act_dual_orca_v1_30k/030000",
+   "bundle_version": "v1-30k-2026-11-19",
+   "device": "Jetson AGX Orin 64 GB",
+   "ros_distro": "jazzy",
+   "operator": "Nguyễn Tuấn Dũng",
+   "ran_at": "2026-11-19",
+   "n": 50,
+   "k": 0,
+   "rate": 0.0,
+   "lo": 0.0,
+   "hi": 0.0714,
+   "seed_first": 100000,
+   "seed_last": 100049,
+   "failed_seeds": [
+    100000,
+    100001,
+    100002,
+    100003,
+    100004,
+    100005,
+    100006,
+    100007,
+    100008,
+    100009,
+    100010,
+    100011,
+    100012,
+    100013,
+    100014,
+    100015,
+    100016,
+    100017,
+    100018,
+    100019,
+    100020,
+    100021,
+    100022,
+    100023,
+    100024,
+    100025,
+    100026,
+    100027,
+    100028,
+    100029,
+    100030,
+    100031,
+    100032,
+    100033,
+    100034,
+    100035,
+    100036,
+    100037,
+    100038,
+    100039,
+    100040,
+    100041,
+    100042,
+    100043,
+    100044,
+    100045,
+    100046,
+    100047,
+    100048,
+    100049
+   ],
+   "hand_dist_median_m": 0.7123,
+   "infer_ms_median": null,
+   "infer_ms_p95": null,
+   "verdict": "fail",
+   "reasons": [
+    "success 0% dưới ngưỡng 80%",
+    "lượt này không ghi độ trễ suy luận trên Jetson: chưa kiểm được p95 ≤ 200 ms"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,80 @@
+# Docker Compose configuration for Training Studio (NVIDIA H100 / GPU Server & Local Dev)
+# Uses DOCKER_* host variables from `.env` so host Windows paths (STUDIO_*) never collide with Linux paths inside the container.
+services:
+  training-studio:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        CUDA_IMAGE: ${DOCKER_CUDA_IMAGE:-nvidia/cuda:12.8.1-cudnn-devel-ubuntu24.04}
+        INSTALL_TRAIN_ENV: ${DOCKER_INSTALL_TRAIN_ENV:-1}
+        INSTALL_ISAACSIM: ${DOCKER_INSTALL_ISAACSIM:-0}
+        TORCH_INDEX: ${DOCKER_TORCH_INDEX:-https://download.pytorch.org/whl/cu128}
+        TORCH_VERSION: ${DOCKER_TORCH_VERSION:-2.11.0}
+        TORCHVISION_VERSION: ${DOCKER_TORCHVISION_VERSION:-0.26.0}
+    image: p005/training-studio:h100
+    container_name: training-studio
+    restart: unless-stopped
+    ports:
+      - "${DOCKER_BIND_IP:-0.0.0.0}:${DOCKER_PORT:-8700}:8700"
+    # High shared memory & memlock ulimits are critical on H100 for multi-worker DataLoaders + PyAV video decoding
+    shm_size: ${DOCKER_SHM_SIZE:-32gb}
+    ulimits:
+      memlock: -1
+      stack: 67108864
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    environment:
+      NVIDIA_VISIBLE_DEVICES: ${NVIDIA_VISIBLE_DEVICES:-all}
+      NVIDIA_DRIVER_CAPABILITIES: compute,utility
+      # Allow CUDA 12.8 container to run on any CUDA 12.x host driver (535/550/560/570+) via CUDA 12 minor-version compatibility
+      NVIDIA_DISABLE_REQUIRE: "1"
+      STUDIO_DEFAULT_GPU: ${STUDIO_DEFAULT_GPU:-}
+      STUDIO_HOST: 0.0.0.0
+      STUDIO_PORT: 8700
+      # Persistent SQLite DB & data paths inside /data (matches E:\AI-20K layout 1-to-1)
+      STUDIO_DB: /data/studio/studio.db
+      STUDIO_TRAIN_CONFIGS_DIR: /data/studio/train_configs
+      STUDIO_DESIGN_DIR: /data/design
+      STUDIO_DATASETS_DIR: /data/datasets/lerobot
+      STUDIO_RAW_DIR: /data/datasets/raw
+      STUDIO_GROOT_DATASETS: /data/datasets/groot
+      STUDIO_OUTPUTS_DIR: /data/outputs
+      STUDIO_RESULTS_DIR: /data/results
+      STUDIO_LOGS_DIR: /data/logs
+      STUDIO_MODELS_DIR: /data/models
+      STUDIO_BUNDLES_DIR: /data/bundles
+      STUDIO_HF_HOME: /data/models/hf_home
+      STUDIO_HF_DATASETS_CACHE: /data/hfds
+      # 0 = allow downloading base models/tokenizers on first run on H100; set to 1 for offline mode
+      STUDIO_HF_HUB_OFFLINE: ${DOCKER_HF_HUB_OFFLINE:-0}
+      HF_TOKEN: ${HF_TOKEN:-}
+      # Training job settings inside the container (H100 defaults)
+      STUDIO_TRAIN_PYTHON: ${DOCKER_TRAIN_PYTHON:-/opt/train-venv/bin/python}
+      STUDIO_POLICY_DEVICE: cuda
+      STUDIO_GPU_MIN_FREE_GIB: ${DOCKER_GPU_MIN_FREE_GIB:-8}
+      STUDIO_TRAIN_NUM_WORKERS: ${DOCKER_TRAIN_NUM_WORKERS:-8}
+      STUDIO_TRAIN_MAX_STEPS: ${DOCKER_TRAIN_MAX_STEPS:-200000}
+      STUDIO_TRAIN_MAX_BATCH: ${DOCKER_TRAIN_MAX_BATCH:-256}
+      # Optional native external runners (if cloned into /data/repos on the host)
+      STUDIO_GROOT_REPO: ${DOCKER_GROOT_REPO:-/data/repos/Isaac-GR00T}
+      STUDIO_GROOT_BASE: ${DOCKER_GROOT_BASE:-/data/models/GR00T-N1.7-3B}
+      STUDIO_GROOT_PYTHON: ${DOCKER_GROOT_PYTHON:-/data/repos/Isaac-GR00T/.venv/bin/python}
+      STUDIO_GROOT_CONVERT_PYTHON: ${DOCKER_GROOT_CONVERT_PYTHON:-/data/repos/Isaac-GR00T/scripts/lerobot_conversion/.venv/bin/python}
+      STUDIO_OPENPI_REPO: ${DOCKER_OPENPI_REPO:-}
+      STUDIO_OPENPI_PYTHON: ${DOCKER_OPENPI_PYTHON:-}
+      STUDIO_XIAOMI_REPO: ${DOCKER_XIAOMI_REPO:-}
+      STUDIO_XIAOMI_PYTHON: ${DOCKER_XIAOMI_PYTHON:-}
+      STUDIO_XIAOMI_BASE: ${DOCKER_XIAOMI_BASE:-}
+      STUDIO_ACT_REPO: ${DOCKER_ACT_REPO:-}
+      STUDIO_ACT_PYTHON: ${DOCKER_ACT_PYTHON:-}
+    volumes:
+      # Maps DOCKER_DATA_ROOT (e.g. E:/AI-20K on Windows or /nvme/studio_data on H100) to /data
+      - ${DOCKER_DATA_ROOT:-./studio_data}:/data
+      # Optional separate host folder for robot URDF/USD designs (defaults to <DOCKER_DATA_ROOT>/design)
+      - ${DOCKER_DESIGN_DIR:-${DOCKER_DATA_ROOT:-./studio_data}/design}:/data/design

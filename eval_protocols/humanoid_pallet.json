@@ -1,0 +1,302 @@
+{
+ "task_id": "humanoid_pallet",
+ "version": "1",
+ "sim": {
+  "script": "humanoid_pallet_sim_evalproto.py",
+  "kind": "demo",
+  "supports": [
+   "light_intensity",
+   "light_color_temp",
+   "camera_pose",
+   "part_friction",
+   "part_mass"
+  ],
+  "perturb_arg": "--perturb-json",
+  "base_args": [
+   "--level",
+   "1"
+  ],
+  "exec_steps": 8,
+  "episode_seconds": 24
+ },
+ "seeds": {
+  "test_first": 100000
+ },
+ "estimate": {
+  "episode_wall_s": 60,
+  "sim_start_s": 45,
+  "server_start_s": 60,
+  "measured": true
+ },
+ "factors": [
+  {
+   "name": "image_noise",
+   "group": "visual",
+   "common": true,
+   "where": "proxy",
+   "approximates": "nhiễu cảm biến camera",
+   "scale": "linear",
+   "sides": "one",
+   "min": 0.0,
+   "max": 0.08,
+   "nominal": 0.0,
+   "unit": "σ / 255",
+   "basis": "đề xuất 18/11: σ 0.08 làm ảnh nhiễu rõ nhưng vật vẫn nhận ra được; chờ đánh giá bằng ảnh chạy thử"
+  },
+  {
+   "name": "image_blur",
+   "group": "visual",
+   "common": true,
+   "where": "proxy",
+   "approximates": "mất nét / mờ chuyển động",
+   "scale": "linear",
+   "sides": "one",
+   "integer": true,
+   "min": 0.0,
+   "max": 4.0,
+   "nominal": 0.0,
+   "unit": "px (bán kính hộp, ảnh 256)",
+   "basis": "đề xuất: bán kính 4 px trên ảnh 256 px còn thấy hình dạng vật"
+  },
+  {
+   "name": "image_brightness",
+   "group": "visual",
+   "common": true,
+   "where": "proxy",
+   "approximates": "ánh sáng cảnh (2D)",
+   "scale": "log",
+   "sides": "two",
+   "min": 0.4,
+   "max": 2.5,
+   "nominal": 1.0,
+   "unit": "hệ số",
+   "basis": "đề xuất: 0.4–2.5 lần độ sáng ảnh, ngoài khoảng này ảnh gần đen / cháy sáng"
+  },
+  {
+   "name": "image_color_shift",
+   "group": "visual",
+   "common": true,
+   "where": "proxy",
+   "approximates": "nhiệt màu / cân bằng trắng",
+   "scale": "linear",
+   "sides": "one",
+   "min": 0.0,
+   "max": 0.3,
+   "nominal": 0.0,
+   "unit": "độ lệch hệ số kênh màu",
+   "basis": "đề xuất: lệch ±30% hệ số mỗi kênh, màu vật vẫn phân biệt được"
+  },
+  {
+   "name": "image_shift",
+   "group": "visual",
+   "common": true,
+   "where": "proxy",
+   "approximates": "lệch lắp camera (2D)",
+   "scale": "linear",
+   "sides": "one",
+   "min": 0.0,
+   "max": 16.0,
+   "nominal": 0.0,
+   "unit": "px (ảnh 256)",
+   "basis": "đề xuất: dịch ≤ 16 px giữ vùng làm việc trong khung"
+  },
+  {
+   "name": "obs_noise",
+   "group": "control",
+   "common": true,
+   "where": "proxy",
+   "approximates": "nhiễu encoder khớp",
+   "scale": "linear",
+   "sides": "one",
+   "min": 0.0,
+   "max": 0.04,
+   "nominal": 0.0,
+   "unit": "rad",
+   "basis": "tham khảo mujoco_rl (train 0–0.005, OOD 0.02–0.03), mở rộng tới 0.04"
+  },
+  {
+   "name": "action_noise",
+   "group": "control",
+   "common": true,
+   "where": "proxy",
+   "approximates": "sai số servo",
+   "scale": "linear",
+   "sides": "one",
+   "min": 0.0,
+   "max": 0.06,
+   "nominal": 0.0,
+   "unit": "rad",
+   "basis": "tham khảo mujoco_rl (train 0–0.01, OOD 0.03–0.045), mở rộng tới 0.06"
+  },
+  {
+   "name": "action_delay",
+   "group": "control",
+   "common": true,
+   "where": "proxy",
+   "approximates": "trễ điều khiển / mạng",
+   "scale": "linear",
+   "sides": "one",
+   "integer": true,
+   "min": 0.0,
+   "max": 4.0,
+   "nominal": 0.0,
+   "unit": "bước điều khiển (25 Hz)",
+   "basis": "tham khảo mujoco_rl (OOD 3–4 bước); 4 bước = 160 ms, gần giới hạn NFR7"
+  },
+  {
+   "name": "light_intensity",
+   "group": "visual",
+   "common": true,
+   "where": "sim",
+   "scale": "log",
+   "sides": "two",
+   "min": 0.219603,
+   "max": 2.84605,
+   "nominal": 1.0,
+   "unit": "× dome 1200",
+   "basis": "suy từ khoảng sinh dữ liệu (dome 500–1800) làm phân vị 25–75 trên thang log; chờ chạy thử",
+   "data_generation": [
+    0.416667,
+    1.5
+   ],
+   "data_generation_source": "scripts/data/domain_rand.json light.dome_intensity"
+  },
+  {
+   "name": "light_color_temp",
+   "group": "visual",
+   "common": true,
+   "where": "sim",
+   "scale": "linear",
+   "sides": "two",
+   "min": 2250.0,
+   "max": 9250.0,
+   "nominal": 6500.0,
+   "unit": "K",
+   "basis": "suy từ khoảng sinh dữ liệu 4000–7500 K làm phân vị 25–75; chờ chạy thử",
+   "data_generation": [
+    4000.0,
+    7500.0
+   ],
+   "data_generation_source": "scripts/data/domain_rand.json light.color_temperature_k"
+  },
+  {
+   "name": "camera_pose",
+   "group": "visual",
+   "common": true,
+   "where": "sim",
+   "scale": "linear",
+   "sides": "one",
+   "min": 0.0,
+   "max": 1.0,
+   "nominal": 0.0,
+   "unit": "× (±0.02 m, ±3°) mỗi trục",
+   "basis": "giới hạn FOV 2026-10-05 (camera đầu ±2 cm / ±3° vẫn thấy vùng làm việc)",
+   "data_generation": [
+    0.0,
+    1.0
+   ],
+   "data_generation_source": "scripts/data/domain_rand.json head_camera (±d đầy đủ)"
+  },
+  {
+   "name": "part_friction",
+   "group": "physics",
+   "common": false,
+   "where": "sim",
+   "scale": "log",
+   "sides": "two",
+   "min": 0.534634,
+   "max": 1.57117,
+   "nominal": 1.2,
+   "unit": "hệ số ma sát",
+   "basis": "suy từ khoảng sinh dữ liệu 0.7–1.2 làm phân vị 25–75 trên thang log; chờ chạy thử",
+   "data_generation": [
+    0.7,
+    1.2
+   ],
+   "data_generation_source": "scripts/data/domain_rand.json parts.friction"
+  },
+  {
+   "name": "part_mass",
+   "group": "physics",
+   "common": false,
+   "where": "sim",
+   "scale": "log",
+   "sides": "two",
+   "min": 0.64,
+   "max": 1.5625,
+   "nominal": 1.0,
+   "unit": "× khối lượng",
+   "basis": "suy từ khoảng sinh dữ liệu 0.8–1.25 làm phân vị 25–75 trên thang log; chờ chạy thử",
+   "data_generation": [
+    0.8,
+    1.25
+   ],
+   "data_generation_source": "scripts/data/domain_rand.json parts.mass_scale"
+  }
+ ],
+ "categorical_suites": [
+  {
+   "name": "ood_target_color",
+   "group": "visual",
+   "sim_args": [
+    "--split",
+    "heldout_color"
+   ],
+   "doc": "vật mục tiêu màu tím (chưa có trong train); chỉ 1 màu giữ lại"
+  },
+  {
+   "name": "ood_target_shape",
+   "group": "visual",
+   "sim_args": [
+    "--split",
+    "heldout_shape"
+   ],
+   "doc": "vật mục tiêu đai ốc lục giác (chưa có trong train); chỉ 1 hình giữ lại"
+  },
+  {
+   "name": "ood_target_position",
+   "group": "layout",
+   "sim_args": [
+    "--split",
+    "wide"
+   ],
+   "doc": "vật mục tiêu trong vòng ≤ 10 cm ngoài vùng train, vẫn trong tầm với và khung hình; không có đệm"
+  },
+  {
+   "name": "distractors",
+   "group": "layout",
+   "sim_args": [
+    "--level",
+    "2"
+   ],
+   "doc": "mức 2: có vật nhiễu / ô đã có vật"
+  }
+ ],
+ "language": {
+  "template": "^put the (?P<obj>.+) on the pallet$",
+  "heldout": [
+   "place the {obj} onto the pallet",
+   "move the {obj} to the pallet",
+   "could you put the {obj} on the pallet",
+   "the {obj} goes on the pallet"
+  ],
+  "vi": [
+   "đặt {obj_vi} lên pallet"
+  ],
+  "colors_vi": {
+   "red": "đỏ",
+   "green": "xanh lá",
+   "blue": "xanh dương",
+   "yellow": "vàng",
+   "orange": "cam",
+   "purple": "tím"
+  },
+  "nouns_vi": {
+   "cube": "khối lập phương",
+   "flat block": "khối dẹt",
+   "cylinder": "khối trụ",
+   "roller": "con lăn",
+   "hex nut": "đai ốc lục giác"
+  }
+ }
+}

@@ -1,0 +1,43 @@
+# GraspTransfer trên Dokploy (Compose · Raw). Chỉ backend + web, kéo image dựng sẵn từ GHCR, không build trên VPS.
+#
+# Dokploy:
+#   - Tab Environment: dán biến (Dokploy ghi ra file .env cạnh compose này). Tối thiểu: DATABASE_URL,
+#     DATABASE_URL_UNPOOLED, AUTH_SESSION_SECRET, SECRET_ENCRYPTION_KEY, mật khẩu đăng nhập, HF_TOKEN.
+#   - Tab Domains: gắn domain vào service `frontend`, cổng 3000. Backend không cần domain: trình duyệt gọi /api
+#     qua web (Next rewrite tới http://backend:8000), nên giữ tên service là `backend`.
+#   - Đổi bản: sửa IMAGE_TAG trong Environment (mặc định latest) rồi Deploy.
+
+services:
+  backend:
+    image: ghcr.io/longpham2k2/p-005-backend:${IMAGE_TAG:-latest}
+    env_file:
+      - .env
+    environment:
+      APP_ENV: production
+      STUDIO_HOME: /data
+      # mọi đường dẫn quy về STUDIO_HOME, bỏ giá trị lỡ dán từ .env máy dev
+      STUDIO_DB_PATH: ""
+      STUDIO_DATA_ROOT: ""
+      STUDIO_ASSETS_ROOT: ""
+      REVIEW_DB_PATH: ""
+      ACCESS_DB_PATH: ""
+    volumes:
+      - studio-data:/data
+    expose:
+      - "8000"
+    restart: unless-stopped
+
+  frontend:
+    image: ghcr.io/longpham2k2/p-005-web:${IMAGE_TAG:-latest}
+    environment:
+      BACKEND_URL: http://backend:8000
+    depends_on:
+      backend:
+        condition: service_healthy
+    expose:
+      - "3000"
+    mem_limit: 1g
+    restart: unless-stopped
+
+volumes:
+  studio-data:

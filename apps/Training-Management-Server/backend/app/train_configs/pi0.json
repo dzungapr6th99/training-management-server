@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "id": "pi0",
+  "name": "Google / Physical Intelligence π0 (Native openpi)",
+  "vendor": "Bản gốc Physical-Intelligence/openpi",
+  "runner": "openpi_native",
+  "description": "Chạy trực tiếp trên repo gốc Physical-Intelligence/openpi (train_pytorch.py / train.py JAX, không qua LeRobot): PaliGemma-3B VLM + Flow-Matching Action Expert.",
+  "base_model": {
+    "label": "gs://openpi-assets/checkpoints/pi0_base",
+    "repo_env": "STUDIO_OPENPI_REPO",
+    "python_env": "STUDIO_OPENPI_PYTHON",
+    "default_backend": "pytorch",
+    "default_config": "pi0_lora"
+  },
+  "base_vram_gib": 10.0,
+  "architecture": [
+    {
+      "key": "vision",
+      "label": "Visual Encoder (SigLIP-So400m)",
+      "role": "vision",
+      "vram_gib": 8.0
+    },
+    {
+      "key": "vlm_lora",
+      "label": "Reason / Gemma-2B LoRA Adapter",
+      "role": "projector",
+      "vram_gib": 4.5
+    },
+    {
+      "key": "vlm_full",
+      "label": "Reason / Gemma-2B Full Weights",
+      "role": "reason",
+      "vram_gib": 36.0
+    },
+    {
+      "key": "expert",
+      "label": "Act / Gemma-300M Action Expert",
+      "role": "act",
+      "vram_gib": 5.5
+    }
+  ],
+  "modes": [
+    {
+      "id": "lora_native",
+      "name": "LoRA Post-Train (pi0_lora · Chuẩn openpi)",
+      "description": "Chế độ chuẩn của openpi: gắn LoRA lên Gemma-2B + Gemma-300M Action Expert, đóng băng base weights (~20–22 GB VRAM).",
+      "recommended": true,
+      "openpi_config": "pi0_lora",
+      "modules": { "vision": false, "vlm_lora": true, "vlm_full": false, "expert": true },
+      "vram_est_gib": 20.0,
+      "defaults": {
+        "openpi_backend": "pytorch",
+        "openpi_config": "pi0_lora",
+        "steps": 30000,
+        "smoke_steps": 200,
+        "batch_size": 4,
+        "lr": 0.000025,
+        "save_steps": 5000,
+        "warmup_steps": 1000,
+        "num_workers": 4,
+        "fsdp_devices": 1
+      }
+    },
+    {
+      "id": "expert_only_16gb",
+      "name": "Act / Action Expert Only (16 GB)",
+      "description": "Đóng băng PaliGemma VLM, chỉ cập nhật Action Expert 300M ở PyTorch bf16.",
+      "recommended": false,
+      "openpi_config": "pi0_expert",
+      "modules": { "vision": false, "vlm_lora": false, "vlm_full": false, "expert": true },
+      "vram_est_gib": 15.5,
+      "defaults": {
+        "openpi_backend": "pytorch",
+        "openpi_config": "pi0_expert",
+        "steps": 20000,
+        "smoke_steps": 200,
+        "batch_size": 2,
+        "lr": 0.000025,
+        "save_steps": 5000,
+        "warmup_steps": 1000,
+        "num_workers": 2,
+        "fsdp_devices": 1
+      }
+    },
+    {
+      "id": "full_native",
+      "name": "Full Fine-tune (pi0_full · ≥70 GB)",
+      "description": "Fine-tune toàn bộ PaliGemma + Action Expert trên GPU 80 GB.",
+      "recommended": false,
+      "openpi_config": "pi0_full",
+      "modules": { "vision": true, "vlm_lora": false, "vlm_full": true, "expert": true },
+      "vram_est_gib": 70.0,
+      "defaults": {
+        "openpi_backend": "jax",
+        "openpi_config": "pi0_full",
+        "steps": 30000,
+        "smoke_steps": 200,
+        "batch_size": 32,
+        "lr": 0.000025,
+        "save_steps": 5000,
+        "warmup_steps": 1000,
+        "num_workers": 4,
+        "fsdp_devices": 1
+      }
+    }
+  ],
+  "params": [
+    { "key": "steps", "label": "num_train_steps", "type": "int", "tier": "basic", "min": 1, "max": 200000, "cli": "--num-train-steps={v}", "hint": "Tổng số step train trong openpi." },
+    { "key": "batch_size", "label": "Batch size", "type": "int", "tier": "basic", "min": 1, "max": 128, "cli": "--batch-size={v}", "hint": "2–4 cho 16–24 GB VRAM; 32 cho A100/H100." },
+    { "key": "lr", "label": "Peak LR", "type": "float", "tier": "basic", "min": 0.000001, "max": 0.001, "step": 0.000005, "cli": "--lr-schedule.peak-lr={v}", "hint": "Chuẩn openpi: 2.5e-5." },
+    { "key": "save_steps", "label": "Save interval", "type": "int", "tier": "basic", "min": 1, "max": 200000, "cli": "--save-interval={v}", "hint": "Chu kỳ lưu checkpoint." },
+    { "key": "openpi_backend", "label": "OpenPi Engine", "type": "select", "tier": "basic", "options": ["pytorch", "jax"], "hint": "train_pytorch.py (PyTorch) hoặc train.py (JAX/XLA)." },
+    { "key": "openpi_config", "label": "TrainConfig name", "type": "str", "tier": "advanced", "hint": "Tên config đăng ký trong src/openpi/training/config.py (vd pi0_lora, pi0_aloha_sim)." },
+    { "key": "warmup_steps", "label": "Warmup steps", "type": "int", "tier": "advanced", "min": 0, "max": 20000, "cli": "--lr-schedule.warmup-steps={v}", "hint": "Số bước warm-up LR." },
+    { "key": "num_workers", "label": "Data workers", "type": "int", "tier": "advanced", "min": 0, "max": 16, "cli": "--num-workers={v}", "hint": "Số worker đọc dữ liệu." },
+    { "key": "fsdp_devices", "label": "FSDP devices", "type": "int", "tier": "advanced", "min": 1, "max": 8, "cli": "--fsdp-devices={v}", "hint": "Số GPU chia FSDP." }
+  ],
+  "extra_args": [],
+  "dataset_rules": {}
+}

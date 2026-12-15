@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="180" viewBox="0 0 240 180" fill="none">
+  <!-- Bóng nền dưới chân kệ -->
+  <ellipse cx="116" cy="158" rx="68" ry="6" fill="#e2e8f0"/>
+
+  <!-- Khung kệ 3 cột x 2 tầng đã xếp đầy hàng -->
+  <rect x="48" y="34" width="136" height="118" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="2.2" stroke-linejoin="round"/>
+  <!-- Thanh chia tầng ngang & vách dọc -->
+  <line x1="48" y1="93" x2="184" y2="93" stroke="#64748b" stroke-width="2.2"/>
+  <line x1="93.3" y1="34" x2="93.3" y2="152" stroke="#64748b" stroke-width="2"/>
+  <line x1="138.6" y1="34" x2="138.6" y2="152" stroke="#64748b" stroke-width="2"/>
+
+  <!-- Tầng trên: 3 ô đầy hàng -->
+  <!-- Ô 1 (trên trái): hộp lớn -->
+  <rect x="56" y="50" width="29" height="37" rx="3" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+  <line x1="56" y1="60" x2="85" y2="60" stroke="#cbd5e1" stroke-width="1.8"/>
+
+  <!-- Ô 2 (trên giữa): 2 chai/hộp sát nhau -->
+  <rect x="100" y="56" width="14" height="31" rx="2.5" fill="#e2e8f0" stroke="#64748b" stroke-width="1.8"/>
+  <rect x="118" y="48" width="14" height="39" rx="2.5" fill="#ffffff" stroke="#64748b" stroke-width="1.8"/>
+  <rect x="122" y="43" width="6" height="5" rx="1" fill="#94a3b8"/>
+
+  <!-- Ô 3 (trên phải): hộp vuông + hộp cao -->
+  <rect x="145" y="61" width="15" height="26" rx="2.5" fill="#ffffff" stroke="#64748b" stroke-width="1.8"/>
+  <rect x="163" y="52" width="14" height="35" rx="2.5" fill="#e2e8f0" stroke="#64748b" stroke-width="1.8"/>
+
+  <!-- Tầng dưới: 3 ô đầy hàng -->
+  <!-- Ô 4 (dưới trái): 2 hộp sát nhau -->
+  <rect x="55" y="108" width="15" height="38" rx="2.5" fill="#e2e8f0" stroke="#64748b" stroke-width="1.8"/>
+  <rect x="73" y="114" width="14" height="32" rx="2.5" fill="#ffffff" stroke="#64748b" stroke-width="1.8"/>
+
+  <!-- Ô 5 (dưới giữa): hộp rộng -->
+  <rect x="101" y="111" width="30" height="35" rx="3" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+  <path d="M111 111v8h10v-8" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.6" stroke-linejoin="round"/>
+
+  <!-- Ô 6 (dưới phải): 2 món đầy khít -->
+  <rect x="145" y="106" width="14" height="40" rx="2.5" fill="#ffffff" stroke="#64748b" stroke-width="1.8"/>
+  <rect x="149" y="101" width="6" height="5" rx="1" fill="#94a3b8"/>
+  <rect x="162" y="115" width="15" height="31" rx="2.5" fill="#e2e8f0" stroke="#64748b" stroke-width="1.8"/>
+
+  <!-- Huy hiệu chữ V (hoàn thành) -->
+  <circle cx="184" cy="36" r="18" fill="#4cab97" stroke="#ffffff" stroke-width="3"/>
+  <path d="M175.5 36.5l5.5 5.5 11.5-11.5" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

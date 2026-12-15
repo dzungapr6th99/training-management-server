@@ -1,0 +1,17 @@
+# machine-specific settings: copy .env.example to .env
+.env
+# training env created by setup_train_env
+env_isaacsim/
+env/
+# large data and weights (models/hf_home also holds the Hugging Face token): never commit
+models/
+datasets/
+outputs/
+logs/
+results/
+# downloaded third-party item meshes (scripts/fetch_shop_assets.py)
+assets/
+bundles/
+# Docker persistent volume directory & built packages
+studio_data/
+packages/

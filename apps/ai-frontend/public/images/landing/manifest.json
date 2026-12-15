@@ -1,0 +1,343 @@
+{
+  "version": "2026-12-09",
+  "brief": "drafts/landing-visual-assets.md",
+  "assets": [
+    {
+      "id": 1,
+      "section": "Hero",
+      "name": "Ảnh hero hai nửa",
+      "status": "ready",
+      "files": {
+        "desktop": "/images/landing/hero-split.webp",
+        "mobile": "/images/landing/hero-split-mobile.webp"
+      },
+      "dimensions": {
+        "desktop": "1920x1080",
+        "mobile": "750x1000"
+      },
+      "alt": "So sánh cánh tay robot lập trình sẵn bị kẹt và robot dùng AI nghiêng kẹp lấy hàng trong ô kệ chật"
+    },
+    {
+      "id": 2,
+      "section": "Hero",
+      "name": "Video nền hero",
+      "status": "needs_team_media",
+      "dimensions": {
+        "desktop": "1920x1080",
+        "mobile": "750x1000"
+      },
+      "alt": "Video mô phỏng cánh tay robot Franka lấy một món hàng từ ô kệ chật"
+    },
+    {
+      "id": 3,
+      "section": "Vấn đề, card 1",
+      "name": "Robot lập trình sẵn bị kẹt",
+      "status": "ready",
+      "files": {
+        "desktop_1x": "/images/landing/problem-1-scripted-jam.webp",
+        "desktop_2x": "/images/landing/problem-1-scripted-jam@2x.webp",
+        "mobile": "/images/landing/problem-1-scripted-jam-mobile.webp",
+        "gif": "/images/landing/problem-1-scripted-jam.gif"
+      },
+      "dimensions": {
+        "desktop": "640x400",
+        "mobile": "375x375"
+      },
+      "alt": "Cánh tay robot đi theo đường thẳng va chạm làm nghiêng món hàng bên cạnh trong ô kệ"
+    },
+    {
+      "id": 4,
+      "section": "Vấn đề, card 2",
+      "name": "Đường cong đẹp, robot trượt",
+      "status": "ready",
+      "files": {
+        "desktop_1x": "/images/landing/problem-2-loss-vs-miss.webp",
+        "desktop_2x": "/images/landing/problem-2-loss-vs-miss@2x.webp",
+        "mobile": "/images/landing/problem-2-loss-vs-miss-mobile.webp",
+        "gif": "/images/landing/problem-2-loss-vs-miss.gif"
+      },
+      "dimensions": {
+        "desktop": "640x400",
+        "mobile": "375x375"
+      },
+      "alt": "Đường loss huấn luyện giảm mượt nhưng kẹp robot lại đóng vào khoảng trống bên cạnh món hàng"
+    },
+    {
+      "id": 5,
+      "section": "Vấn đề, card 3",
+      "name": "Hỏng không rõ vì sao",
+      "status": "ready",
+      "files": {
+        "desktop_1x": "/images/landing/problem-3-unknown-fail.webp",
+        "desktop_2x": "/images/landing/problem-3-unknown-fail@2x.webp",
+        "mobile": "/images/landing/problem-3-unknown-fail-mobile.webp",
+        "gif": "/images/landing/problem-3-unknown-fail.gif"
+      },
+      "dimensions": {
+        "desktop": "640x400",
+        "mobile": "375x375"
+      },
+      "alt": "Robot dừng giữa chừng bên các mảnh nhật ký mờ, khó xác định nguyên nhân lỗi"
+    },
+    {
+      "id": 6,
+      "section": "Cách hoạt động, bước 1",
+      "name": "Dải biến thể cảnh",
+      "status": "ready_from_isaac_demo_pallet",
+      "note": "Cắt từ ảnh Isaac Sim thật (specs/003-eval-protocol/snapshots/isaac-demo-*.png). Thay bằng 4 khung hình kệ nếu cần đúng cảnh kệ.",
+      "files": {
+        "svg": "/images/landing/step-1-data-gen.svg",
+        "strip": "/images/landing/step-1-variants-strip.webp",
+        "gif": "/images/landing/step-1-variants-cycle.gif",
+        "items_1x": [
+          "/images/landing/step-1-variant-1-nominal.webp",
+          "/images/landing/step-1-variant-2-darker.webp",
+          "/images/landing/step-1-variant-3-camera.webp",
+          "/images/landing/step-1-variant-4-color.webp"
+        ],
+        "items_2x": [
+          "/images/landing/step-1-variant-1-nominal@2x.webp",
+          "/images/landing/step-1-variant-2-darker@2x.webp",
+          "/images/landing/step-1-variant-3-camera@2x.webp",
+          "/images/landing/step-1-variant-4-color@2x.webp"
+        ]
+      },
+      "dimensions": {
+        "each": "320x320",
+        "strip": "1280x320"
+      },
+      "alt": "Bốn biến thể cảnh mô phỏng Isaac Sim: ánh sáng chuẩn, tối hơn, đổi góc camera và lệch màu"
+    },
+    {
+      "id": 7,
+      "section": "Cách hoạt động, bước 2",
+      "name": "Huấn luyện trên một máy",
+      "status": "ready",
+      "files": {
+        "svg": "/images/landing/step-2-single-gpu.svg"
+      },
+      "dimensions": {
+        "svg": "160x160"
+      },
+      "alt": "Minh họa máy trạm chạy một card GPU 12 GB gọn nhẹ"
+    },
+    {
+      "id": 8,
+      "section": "Cách hoạt động, bước 3",
+      "name": "Vòng 1: so cùng cảnh",
+      "status": "ready",
+      "files": {
+        "svg": "/images/landing/step-3-round1-equal.svg"
+      },
+      "dimensions": {
+        "svg": "320x200"
+      },
+      "alt": "So sánh công bằng giữa kịch bản cố định và VLA trên cùng một ô kệ"
+    },
+    {
+      "id": 9,
+      "section": "Cách hoạt động, bước 4",
+      "name": "Vòng 2: nhiễu và Jetson",
+      "status": "ready",
+      "files": {
+        "svg": "/images/landing/step-4-round2-jetson.svg"
+      },
+      "dimensions": {
+        "svg": "320x200"
+      },
+      "alt": "Ô kệ bị che khuất và lệch sáng kiểm tra cùng bo mạch Jetson đo độ trễ"
+    },
+    {
+      "id": 10,
+      "section": "Cách hoạt động, bước 5",
+      "name": "Người phụ trách quyết định",
+      "status": "ready",
+      "note": "Minh họa SVG có chuyển động (320x200), đồng bộ với step-2 và step-3.",
+      "files": {
+        "svg": "/images/landing/step-5-human-decision.svg"
+      },
+      "dimensions": {
+        "svg": "320x200"
+      },
+      "alt": "Hồ sơ bằng chứng của checkpoint nối sang người duyệt với nút Duyệt và Không duyệt"
+    },
+    {
+      "id": 11,
+      "section": "Cách hoạt động, nền",
+      "name": "Đường nối 5 bước",
+      "status": "ready",
+      "files": {
+        "desktop_svg": "/images/landing/steps-connector-desktop.svg",
+        "mobile_svg": "/images/landing/steps-connector-mobile.svg"
+      },
+      "dimensions": {
+        "desktop": "1120x48",
+        "mobile": "48x560"
+      },
+      "alt": "trang trí"
+    },
+    {
+      "id": 12,
+      "section": "Kết quả, bài kệ",
+      "name": "Clip bài kệ",
+      "status": "needs_team_media",
+      "dimensions": {
+        "desktop": "2 x 480x300"
+      },
+      "alt": "Video mô phỏng so sánh kịch bản cố định lấy được hàng và VLA bị trượt trên cùng cảnh kệ"
+    },
+    {
+      "id": 13,
+      "section": "Kết quả, bài bán hàng",
+      "name": "Clip bán hàng",
+      "status": "needs_team_media",
+      "dimensions": {
+        "desktop": "960x540",
+        "mobile": "600x600"
+      },
+      "alt": "Video mô phỏng robot hai tay lấy hàng trên quầy bán hàng đặt lên quầy trước"
+    },
+    {
+      "id": 14,
+      "section": "Kết quả, bài bán hàng",
+      "name": "Ảnh lỗi còn lại",
+      "status": "needs_team_media",
+      "dimensions": {
+        "desktop": "480x300"
+      },
+      "alt": "Khung hình mô phỏng ghi lại lỗi khuỷu tay robot chạm làm đổ món hàng bên cạnh"
+    },
+    {
+      "id": 15,
+      "section": "Kết quả, cả hai bài",
+      "name": "Biểu đồ cột nhỏ",
+      "status": "code_generated",
+      "alt": "Dựng bằng HTML/CSS trong Landing.tsx"
+    },
+    {
+      "id": 16,
+      "section": "An toàn",
+      "name": "Ranh giới mô phỏng / thật",
+      "status": "ready",
+      "files": {
+        "desktop_1x": "/images/landing/safety-boundary.webp",
+        "desktop_2x": "/images/landing/safety-boundary@2x.webp",
+        "mobile": "/images/landing/safety-boundary-mobile.webp",
+        "gif": "/images/landing/safety-boundary.gif"
+      },
+      "dimensions": {
+        "desktop": "560x420",
+        "mobile": "375x375"
+      },
+      "alt": "Ranh giới khóa giữa vùng mô phỏng, Jetson và cánh tay robot thật chỉ mở khi người duyệt xác nhận"
+    },
+    {
+      "id": 17,
+      "section": "Chân trang",
+      "name": "Logo hiện có",
+      "status": "no_asset_needed",
+      "alt": "Giữ nguyên Logo.tsx"
+    },
+    {
+      "id": 18,
+      "section": "Chia sẻ",
+      "name": "Ảnh Open Graph",
+      "status": "partial_base_only",
+      "note": "Đã có nền 1200x630 (og-image-base.webp); phần chữ tiêu đề cần ghép bằng Next.js ImageResponse (opengraph-image.tsx) hoặc render lại sau khi hết quota model ảnh.",
+      "files": {
+        "base": "/images/landing/og-image-base.webp"
+      },
+      "dimensions": {
+        "desktop": "1200x630"
+      },
+      "alt": "GraspTransfer — Robot dùng AI hay kịch bản cố định? Để số đo trả lời."
+    },
+    {
+      "id": 20,
+      "section": "Cách hoạt động, bước 4; tường clip ở hero",
+      "name": "Clip model chạy trên Jetson",
+      "status": "ready",
+      "files": {
+        "webm": "/images/landing/clip-jetson.webm",
+        "mp4": "/images/landing/clip-jetson.mp4",
+        "poster": "/images/landing/clip-jetson-poster.webp"
+      },
+      "dimensions": {
+        "desktop": "640x400"
+      },
+      "source": "apps/showcase/media/chat.mp4 (Jetson AGX Orin, 21/11), khung camera, từ giây 5; phần robot tua nhanh 8 lần",
+      "alt": "Model chạy trên Jetson Orin điều khiển tay robot gắp khối trong Isaac Sim, nhìn từ camera của robot"
+    },
+    {
+      "id": 21,
+      "section": "Cách hoạt động, bước 1; nền khối Kết quả",
+      "name": "Clip gắp hàng trên kệ (trên cao)",
+      "status": "ready",
+      "files": {
+        "webm": "/images/landing/clip-shelf-pool.webm",
+        "mp4": "/images/landing/clip-shelf-pool.mp4",
+        "poster": "/images/landing/clip-shelf-pool-poster.webp"
+      },
+      "dimensions": {
+        "desktop": "640x400"
+      },
+      "source": "HF aia-k5-t005-grasp-transfer/shelf-local-pool2000 (công khai), camera front, file-002, lượt 1195, 1248, 1407, 1672 (4,6 s mỗi lượt)",
+      "alt": "Cánh tay Franka gắp từng món trên kệ thả vào thùng, bốn lượt nối nhau, nhìn từ trên cao"
+    },
+    {
+      "id": 22,
+      "section": "Tường clip ở hero",
+      "name": "11 clip một lượt cho tường hero",
+      "status": "ready",
+      "files": {
+        "pattern": "/images/landing/clip-wall-{shelf-1..7,shop-1..4}.{webm,mp4} + -poster.webp"
+      },
+      "dimensions": {
+        "shelf": "320x240",
+        "shop": "400x300"
+      },
+      "source": "shelf-1..7: HF aia-k5-t005-grasp-transfer/shelf-local-pool2000 (công khai), camera front, file-002, lượt bắt đầu ở 510,1 / 765,4 / 1271,5 / 1522,4 / 1776,1 / 2028,4 / 2536,4 s, 4,6 s mỗi lượt. shop-1..4: HF dual_orca_shop_v2 (riêng tư), camera1, file-001, lượt 149, 156, 170, 191 (bỏ 2 s đầu), cắt 4:3",
+      "alt": "(trang trí, aria-hidden)"
+    },
+    {
+      "id": 23,
+      "section": "Bốn chỉ tiêu",
+      "name": "Lấy đúng ngay lần đầu",
+      "status": "ready",
+      "note": "Render từ Three.js thành GIF 640x360 (15 fps).",
+      "files": { "gif": "/images/landing/criteria-1-first-try.gif" },
+      "dimensions": { "desktop": "640x360" },
+      "alt": "Cánh tay robot gắp đúng hộp từ ô kệ đặt gọn vào khay ngay lần đầu"
+    },
+    {
+      "id": 24,
+      "section": "Bốn chỉ tiêu",
+      "name": "Không kéo kèm, không nhầm",
+      "status": "ready",
+      "note": "Render từ Three.js thành GIF 640x360 (15 fps).",
+      "files": { "gif": "/images/landing/criteria-2-no-collateral.gif" },
+      "dimensions": { "desktop": "640x360" },
+      "alt": "Cánh tay robot chạm làm đổ chai bên cạnh trong ô kệ kèm vòng cảnh báo"
+    },
+    {
+      "id": 25,
+      "section": "Bốn chỉ tiêu",
+      "name": "Từ lệnh tới đặt xong",
+      "status": "ready",
+      "note": "Render từ Three.js thành GIF 640x360 (15 fps).",
+      "files": { "gif": "/images/landing/criteria-3-jetson-latency.gif" },
+      "dimensions": { "desktop": "640x360" },
+      "alt": "Bo mạch Jetson gửi tín hiệu điều khiển tay robot gắp hàng và hoàn tất chu trình"
+    },
+    {
+      "id": 26,
+      "section": "Bốn chỉ tiêu",
+      "name": "Bao nhiêu lần nhờ người",
+      "status": "ready",
+      "note": "Render từ Three.js thành GIF 640x360 (15 fps).",
+      "files": { "gif": "/images/landing/criteria-4-human-handoff.gif" },
+      "dimensions": { "desktop": "640x360" },
+      "alt": "Robot dừng trước ô kệ rối, lùi về tư thế chờ và bật đèn hổ phách nhờ người xử lý"
+    }
+  ]
+}

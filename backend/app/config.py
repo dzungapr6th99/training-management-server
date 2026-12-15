@@ -77,13 +77,17 @@ ISAAC_SIM_DIR = _path("STUDIO_ISAAC_SIM_DIR", os.environ.get("ISAAC_SIM_DIR", ""
 ISAAC_SIM_PYTHON = _path("STUDIO_ISAAC_SIM_PYTHON", ISAAC_SIM_DIR / ("python.bat" if sys.platform == "win32" else "python.sh"))
 
 DATASETS = _path("STUDIO_DATASETS_DIR", ROOT / "datasets" / "lerobot")
+RAW = _path("STUDIO_RAW_DIR", ROOT / "datasets" / "raw")  # recorded episode_*.npz sets (generators, pipelines)
 OUTPUTS = _path("STUDIO_OUTPUTS_DIR", ROOT / "outputs")
 RESULTS = _path("STUDIO_RESULTS_DIR", ROOT / "results")
 LOGS = _path("STUDIO_LOGS_DIR", ROOT / "logs")
 MODELS = _path("STUDIO_MODELS_DIR", ROOT / "models")
+SHOP_ASSETS = _path("STUDIO_SHOP_ASSETS_DIR", ROOT / "assets" / "shop")  # item meshes (scripts/fetch_shop_assets.py)
+BUNDLES = _path("STUDIO_BUNDLES_DIR", ROOT / "bundles")  # exported VLA bundle ZIPs (+ <name>.gate.json) to deploy to robots
 HUMANOID_JSON = _path("STUDIO_HUMANOID_JSON", ROOT / "scripts" / "data" / "humanoid.json")
 
 DB_PATH = _path("STUDIO_DB", BACKEND / "data" / "studio.db")
+TRAIN_CONFIGS = _path("STUDIO_TRAIN_CONFIGS_DIR", DB_PATH.parent / "train_configs")
 FRONTEND_DIST = _path("STUDIO_FRONTEND_DIST", ROOT / "frontend" / "dist")
 
 # ---- training jobs
@@ -101,8 +105,42 @@ TRAIN_MAX_STEPS = _int("STUDIO_TRAIN_MAX_STEPS", 200000)
 TRAIN_MAX_BATCH = _int("STUDIO_TRAIN_MAX_BATCH", 64)
 POLICY_DEVICE = os.environ.get("STUDIO_POLICY_DEVICE", "cuda").strip() or "cuda"
 
+# ---- robot files used by the sim / data scripts (scripts/*.py), all inside DESIGN (STUDIO_DESIGN_DIR)
+YELLOWARM_DIR = DESIGN / "yellowarm" / "urdf_usd" / "yellowarm_description"
+YELLOWARM_URDF = YELLOWARM_DIR / "robots" / "yellow_arm.urdf"
+YELLOWARM_USD = YELLOWARM_DIR / "robots" / "yellow_arm" / "yellow_arm.usd"
+DUAL_DIR = DESIGN / "yellowarm_orca_dual"
+DUAL_EMBODIMENT = _path("STUDIO_DUAL_EMBODIMENT", DUAL_DIR / "embodiment.yaml")  # JSON content
+
+
+def _dual_urdf():
+    """URDF named by the embodiment's "urdf" field, next to it (STUDIO_DUAL_EMBODIMENT can point at another robot, e.g.
+    the U8 dual arm); the original dual robot's URDF when the embodiment file is missing or has no such field."""
+    import json
+
+    try:
+        name = json.loads(DUAL_EMBODIMENT.read_text(encoding="utf-8")).get("urdf")
+    except (OSError, ValueError):
+        name = None
+    return DUAL_EMBODIMENT.parent / name if name else DUAL_DIR / "YellowArm_Two_ORCA.urdf"
+
+
+DUAL_URDF = _dual_urdf()
+DUAL_USD_DIR = DUAL_URDF.parent / "usd"  # written by scripts/dual_robot_probe.py --import
+# lerobot's console launchers bake in an absolute python path: always go through the interpreter
+LEROBOT_TRAIN = [str(TRAIN_PYTHON), "-m", "lerobot.scripts.lerobot_train"]
+
+
+def dual_import_usd():
+    """Newest URDF-importer output for the dual robot (the importer writes YellowArm_Two_ORCA_<n>/ instead of
+    overwriting an existing import, so the latest folder is the one made from the current URDF). None if absent."""
+    c = [d / f"{DUAL_URDF.stem}.usda" for d in DUAL_USD_DIR.glob(f"{DUAL_URDF.stem}*") if d.is_dir()]
+    c = [p for p in c if p.exists()]
+    return max(c, key=lambda p: p.stat().st_mtime) if c else None
+
+
 # folders whose files may be stored in the DB and registered as models
-DATA_ROOTS = (ROOT, DATASETS, OUTPUTS, RESULTS, LOGS, MODELS)
+DATA_ROOTS = (ROOT, DATASETS, OUTPUTS, RESULTS, LOGS, MODELS, BUNDLES)
 
 
 def rel(p, base=None):

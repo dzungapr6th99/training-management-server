@@ -20,7 +20,9 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-ENV_PY = ROOT / "env" / "python.exe"
+sys.path.insert(0, str(ROOT / "backend"))  # app.config: paths from .env
+from app.config import TRAIN_PYTHON as ENV_PY  # noqa: E402
+
 SIM = ROOT / "scripts" / "humanoid_pallet_sim.py"
 SPLITS = ("train", "heldout_color", "heldout_shape", "wide")
 SEED_VAL, N_VAL = 200000, 20

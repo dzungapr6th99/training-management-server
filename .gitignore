@@ -1,11 +1,108 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Environment variables
+.env
+.env.local
+.env.production
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Data (never commit large data)
+data/
+# small config the sim/data scripts read at start (humanoid.json, parts.json, domain_rand.json, ...)
+!apps/Training-Management-Server/scripts/data/
+!/scripts/data/
+/scripts/data/*
+!/scripts/data/*.json
+# showcase page data (small JSON exported by scripts/export_showcase.py + the hand-edited roadmap); the page loads it
+!apps/showcase/data/
+*.db
+*.sqlite3
+
+# Logs
+logs/
+*.log
+
+# Test coverage
+htmlcov/
+.coverage
+coverage.xml
+
+# Docker
+docker-compose.override.yml
+
+# Node (frontend)
+node_modules/
+.next/
+out/
+.nuxt/
+
+# Build
+*.pyc
+*.pyo
+
+# AI logs — tracked structure, ignored content
+.ai-log/*.jsonl
+.ai-log/archive/
+
+# Github Speckit
+.specify/scripts/python/__pycache__/
+
+# Impeccable (skill thiết kế, cấu hình và bản lưu lần rà trên từng máy)
+.impeccable/
+
+# Eval chạy một phần (run_product_eval.py --only/--group, không --merge): kết quả tạm, không commit
+eval/results/*_subset_*
+.neon
+# Robot descriptions (URDF/USD/meshes) — lưu trên Hugging Face Hub (HF_ROBOTS_REPO), tự kéo khi deploy/khởi động
+/robot-resource/**
+!/robot-resource/**/
+!/robot-resource/**/*.py
+!/robot-resource/**/*.yaml
+!/robot-resource/**/*.urdf
+!/robot-resource/**/joint_limits_u8.json
+!/robot-resource/**/grocery_shop_layout*.json
+# Local GPU Runner working directory (config.toml with token, caches, jobs, .venv)
+/runner/
+
+/.env_deploy
+!apps/Robot/Robot-Agent-Monitor-Frontend/src/app/data/
+
+# Local training environments and artifacts
 # machine-specific settings: copy .env.example to .env
 .env
 # training env created by setup_train_env
 env_isaacsim/
 env/
 # large data and weights (models/hf_home also holds the Hugging Face token): never commit
-models/
-datasets/
+/models/
+/datasets/
 outputs/
 logs/
 vendor/
+env_teleop/
+env_wilor/
+*.npz
+*.safetensors
+*.ckpt

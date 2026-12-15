@@ -1,0 +1,1133 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/*
+ * Hệ thiết kế của app Training (shadcn/ui + Tailwind v4).
+ * Màu theo ý nghĩa, không theo sắc: primary (hành động chính), success / warning / danger / info / review (trạng thái
+ * kiểm tra và quyết định). Chỉ có giao diện sáng (đã bỏ dark mode).
+ */
+
+
+@theme inline {
+  --font-heading: var(--font-sans);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-code), ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  /* Trạng thái */
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-review: var(--review);
+  --color-review-soft: var(--review-soft);
+  /* Trục sim → robot thật (màu của từng bước trong chuỗi kiểm tra) */
+  --color-s1: var(--s1);
+  --color-s2: var(--s2);
+  --color-s3: var(--s3);
+  --color-s4: var(--s4);
+  --color-s5: var(--s5);
+  --color-real: var(--real);
+  --color-tray: var(--tray);
+  --color-canvas: var(--canvas);
+  --color-ink: var(--ink);
+  --color-nav: var(--nav);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  color-scheme: light;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-layout: cubic-bezier(0.76, 0, 0.24, 1);
+  --radius: 0.625rem;
+  --background: oklch(0.985 0.003 255);
+  --foreground: oklch(0.21 0.02 260);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.21 0.02 260);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.21 0.02 260);
+  --primary: oklch(0.52 0.2 264);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.96 0.006 260);
+  --secondary-foreground: oklch(0.26 0.02 260);
+  --muted: oklch(0.965 0.005 260);
+  --muted-foreground: oklch(0.5 0.02 260);
+  --accent: oklch(0.955 0.015 264);
+  --accent-foreground: oklch(0.3 0.08 264);
+  --destructive: oklch(0.56 0.21 25);
+  --border: oklch(0.915 0.008 260);
+  --input: oklch(0.9 0.01 260);
+  --ring: oklch(0.6 0.17 264);
+  --success: oklch(0.52 0.13 155);
+  --success-soft: oklch(0.955 0.04 155);
+  --warning: oklch(0.5 0.13 65);
+  --warning-soft: oklch(0.965 0.05 85);
+  --danger: oklch(0.55 0.2 25);
+  --danger-soft: oklch(0.96 0.03 25);
+  --info: oklch(0.52 0.15 245);
+  --info-soft: oklch(0.955 0.03 245);
+  --review: oklch(0.5 0.18 295);
+  --review-soft: oklch(0.955 0.035 295);
+  --chart-1: oklch(0.52 0.2 264);
+  --chart-2: oklch(0.6 0.13 180);
+  --chart-3: oklch(0.65 0.15 70);
+  --chart-4: oklch(0.55 0.18 330);
+  --chart-5: oklch(0.6 0.12 140);
+  --sidebar: oklch(0.2 0.025 262);
+  --sidebar-foreground: oklch(0.9 0.01 260);
+  --sidebar-primary: oklch(0.68 0.16 264);
+  --sidebar-primary-foreground: oklch(0.99 0 0);
+  --sidebar-accent: oklch(0.27 0.03 262);
+  --sidebar-accent-foreground: oklch(0.98 0 0);
+  --sidebar-border: oklch(0.28 0.03 262);
+  --sidebar-ring: oklch(0.68 0.16 264);
+  /* Trục sim → robot thật: 5 bước từ xanh lạnh (sim) sang nâu ấm, vùng cuối là robot thật (ngoài phần mềm). */
+  --s1: #4a7fd6;
+  --s2: #3c9bc6;
+  --s3: #4cab97;
+  --s4: #97a85a;
+  --s5: #c9862f;
+  --real: #b8652b;
+  --amber: #e19a2e;
+  --tray: oklch(0.95 0.008 250);
+  /* Trang giới thiệu: nền xám xanh để khối trắng nổi lên; nền tối của khối nhấn. */
+  --canvas: oklch(0.955 0.01 255);
+  --ink: #0b1424;
+  --nav: #141a22;
+  --nav-foreground: #c9d2de;
+  --sim-real: linear-gradient(90deg, var(--s1), var(--s2), var(--s3), var(--s4), var(--s5));
+}
+
+
+@layer base {
+  /* Trình duyệt cho fieldset `min-width: min-content`: trong grid `minmax(0, 1fr)` nó không co, đẩy cả form tràn
+     ngang (form huấn luyện trong modal). Cho co như mọi khối khác. */
+  fieldset {
+    min-width: 0;
+  }
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  html {
+    @apply font-sans;
+    /* Phần trình duyệt tự vẽ cũng theo màu app: thanh cuộn, ô chọn / radio, con trỏ gõ chữ, vùng bôi đen. */
+    scrollbar-color: color-mix(in oklab, var(--muted-foreground) 45%, transparent) transparent;
+    accent-color: var(--primary);
+  }
+  input,
+  textarea {
+    caret-color: var(--primary);
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 26%, transparent);
+  }
+  h2 {
+    @apply mt-8 mb-3 text-base font-semibold tracking-tight;
+  }
+  /* `list-none` trên <summary> không ẩn được tam giác mặc định của Safari / WebKit. */
+  summary.list-none::-webkit-details-marker {
+    display: none;
+  }
+  a:not([data-slot]) {
+    @apply text-primary underline-offset-4 hover:underline;
+  }
+}
+
+/*
+ * Lớp dùng chung của các màn (giữ tên cũ để màn chưa viết lại vẫn đúng giao diện mới).
+ */
+@layer components {
+  .mono {
+    @apply font-mono text-[0.8125rem];
+  }
+  .num {
+    @apply text-right tabular-nums;
+  }
+  .muted,
+  .muted-inline,
+  .footnote {
+    @apply text-muted-foreground;
+  }
+  .muted-inline {
+    @apply text-xs;
+  }
+  .footnote {
+    @apply mt-3 text-xs;
+  }
+  .wrap {
+    @apply whitespace-normal break-words;
+  }
+
+  /* Khối số liệu dạng <dl> */
+  .facts {
+    @apply grid gap-x-6 gap-y-4 rounded-xl border bg-card p-5 shadow-xs sm:grid-cols-2 lg:grid-cols-4;
+  }
+  .facts dt {
+    @apply mb-1 text-xs font-medium tracking-wide text-muted-foreground uppercase;
+  }
+  .facts dd {
+    @apply m-0 min-w-0 break-words text-sm;
+  }
+
+  /* Bảng: khung cuộn ngang khi bảng rộng hơn màn (không đẩy cả trang tràn ra ngoài) */
+  .table-wrap {
+    @apply relative mb-1 w-full overflow-x-auto rounded-xl border bg-card shadow-xs;
+  }
+  .table {
+    @apply w-full text-sm;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  .table thead th {
+    @apply border-b bg-muted/60 px-3 py-2.5 text-left text-xs font-medium tracking-wide whitespace-nowrap text-muted-foreground uppercase;
+  }
+  .table thead th.num {
+    @apply text-right;
+  }
+  .table tbody td {
+    @apply border-b px-3 py-2.5 align-top;
+  }
+  .table tbody tr:last-child td {
+    @apply border-b-0;
+  }
+  .table tbody tr:hover td {
+    @apply bg-muted/40;
+  }
+
+  /* Biểu mẫu */
+  .form {
+    @apply grid max-w-2xl gap-4 rounded-xl border bg-card p-5 shadow-xs;
+  }
+  .field {
+    @apply grid gap-1.5 text-sm font-medium;
+  }
+  .field input,
+  .field select,
+  .field textarea,
+  .filters select,
+  .filters input {
+    @apply h-9 rounded-md border border-input bg-background px-3 text-sm font-normal shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30;
+  }
+  .field textarea {
+    @apply h-auto min-h-20 py-2;
+  }
+  .field-row {
+    @apply grid gap-4 sm:grid-cols-2;
+  }
+  .form-actions,
+  .decision-actions {
+    @apply flex flex-wrap items-center gap-2;
+  }
+  .filters {
+    @apply mb-4 flex flex-wrap items-end gap-3;
+  }
+  .filters label {
+    @apply grid gap-1 text-xs font-medium text-muted-foreground;
+  }
+  .choice {
+    @apply flex items-center gap-2 text-sm font-normal;
+  }
+  .inline-action {
+    @apply inline-flex items-center gap-2;
+  }
+  .inline-error {
+    @apply text-sm text-danger;
+  }
+  .confirm {
+    @apply rounded-lg border border-warning/40 bg-warning-soft p-3 text-sm;
+  }
+
+  /* Danh sách và khối phụ */
+  .rules {
+    @apply m-0 grid gap-1.5 pl-5 text-sm text-muted-foreground;
+    list-style: disc;
+  }
+  .history {
+    @apply m-0 grid list-none gap-2 p-0;
+  }
+  .history li {
+    @apply rounded-lg border bg-card p-3 text-sm;
+  }
+  .history-reason {
+    @apply mt-1 text-muted-foreground;
+  }
+  .log {
+    @apply max-h-[28rem] overflow-auto rounded-xl border bg-[oklch(0.17_0.02_262)] p-4 font-mono text-xs leading-relaxed whitespace-pre-wrap text-[oklch(0.9_0.01_260)];
+  }
+  .assigned {
+    @apply text-sm text-muted-foreground;
+  }
+
+  /*
+   * Chuyển động (tham khảo cách dựng của app EstateSmart, rút gọn cho màn làm việc): chỉ dùng để báo trạng thái thật,
+   * ngắn. Hai đường cong: --ease-out cho thứ xuất hiện / phản hồi, --ease-layout cho khối đổi kích thước.
+   * Mọi hiệu ứng tắt khi người dùng bật giảm chuyển động (cuối khối).
+   */
+  .flow-track {
+    position: relative;
+    overflow: visible;
+  }
+  /* Chấm chạy trên đoạn nối dẫn vào bước đang chạy: thấy việc đang tiến về đâu trong chuỗi. */
+  .flow-dot {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 6px;
+    height: 6px;
+    margin-top: -3px;
+    border-radius: 999px;
+    background: var(--info);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--info) 22%, transparent);
+    animation: flow-x 1.6s linear infinite;
+  }
+  /* Dòng đổi trạng thái kể từ lần xem trước: sáng lên một lần rồi tắt; dấu tick tự vẽ ra. */
+  .row-changed td,
+  .row-changed {
+    animation: row-flash 2.4s var(--ease-out) 1 both;
+  }
+  .row-changed .chain-check path {
+    stroke-dasharray: 24;
+    stroke-dashoffset: 24;
+    animation: check-draw 0.5s var(--ease-out) 0.35s forwards;
+  }
+  .check-draw path {
+    stroke-dasharray: 24;
+    stroke-dashoffset: 24;
+    animation: check-draw 0.5s var(--ease-out) forwards;
+  }
+  .changed-tag {
+    animation: tag-in 0.4s var(--ease-out) both;
+  }
+  /* Khối mở / đóng bằng hàng lưới 0fr ↔ 1fr: cao theo nội dung, không cần đo bằng script. */
+  .expand {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.32s var(--ease-layout);
+  }
+  .expand[data-open="true"] {
+    grid-template-rows: 1fr;
+  }
+  .expand > div {
+    min-height: 0;
+    overflow: hidden;
+  }
+  .expand[data-open="true"] > div > * {
+    animation: rise-in 0.36s var(--ease-out) both;
+  }
+  /* Thanh "đang chạy" không có số: vệt sáng chạy qua, không giả tiến độ. */
+  .run-line {
+    position: relative;
+    height: 3px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--info) 18%, transparent);
+  }
+  .run-line::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 -40%;
+    width: 40%;
+    border-radius: inherit;
+    background: var(--info);
+    animation: sweep 1.4s var(--ease-layout) infinite;
+  }
+  .ping-once::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--primary) 55%, transparent);
+    animation: ping-ring 1.2s var(--ease-out) 2;
+  }
+  .dock-in {
+    animation: dock-in 0.24s var(--ease-out) both;
+    transform-origin: bottom right;
+  }
+
+  /*
+   * Trang chủ ("Việc cần bạn"). Người dùng xin chuyển động riêng cho màn này, nên ở đây có lúc vào trang: các khối trồi
+   * lên lần lượt (--i là thứ tự, mỗi bậc 50ms, tối đa ~0,4s). Còn lại đều gắn với trạng thái thật: việc đang chạy thì
+   * icon quay, job lỗi thì vòng sóng hai lần, bỏ qua một việc thì dòng trượt ra rồi khép lại, thanh kết quả mọc từ trái.
+   */
+  .home-rise {
+    animation: rise-in 0.42s var(--ease-out) both;
+    animation-delay: calc(min(var(--i, 0), 8) * 50ms);
+  }
+  .home-row {
+    transition:
+      translate 0.2s var(--ease-out),
+      border-color 0.2s var(--ease-out),
+      background-color 0.2s var(--ease-out);
+  }
+  .home-row:hover {
+    translate: 0 -1px;
+    border-color: color-mix(in oklab, var(--foreground) 18%, var(--border));
+  }
+  .home-row .home-tile {
+    transition: scale 0.2s var(--ease-out);
+  }
+  .home-row:hover .home-tile {
+    scale: 1.06;
+  }
+  .home-spin {
+    animation: home-spin 2.4s linear infinite;
+  }
+  .home-alert {
+    position: relative;
+  }
+  .home-alert::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--danger) 45%, transparent);
+    animation: ping-ring 1.4s var(--ease-out) 0.5s 2;
+  }
+  /* Bỏ qua: dòng trượt sang phải và mờ đi, cùng lúc hàng lưới khép lại, xong mới gỡ khỏi danh sách. */
+  .home-leave {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows 0.26s var(--ease-layout) 0.12s;
+  }
+  /* Khung trong (min-height 0) mới co về 0 được; overflow chỉ cắt lúc rời, để lúc rê dòng nhích lên không bị xén viền. */
+  .home-leave > * {
+    min-height: 0;
+  }
+  .home-leave[data-leaving="true"] > * {
+    overflow: hidden;
+  }
+  .home-leave[data-leaving="true"] {
+    grid-template-rows: 0fr;
+  }
+  .home-leave[data-leaving="true"] > * {
+    opacity: 0;
+    translate: 24px 0;
+    transition:
+      opacity 0.2s ease-in,
+      translate 0.2s ease-in;
+  }
+  .home-bar {
+    transform-origin: left;
+    animation: home-bar 0.7s var(--ease-out) both;
+    animation-delay: calc(0.25s + min(var(--i, 0), 6) * 80ms);
+  }
+  .home-choice svg {
+    transition:
+      rotate 0.25s var(--ease-out),
+      scale 0.25s var(--ease-out);
+  }
+  .home-choice:hover svg {
+    rotate: -12deg;
+    scale: 1.12;
+  }
+  .home-prompt:focus-within {
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--primary) 14%, transparent);
+  }
+  .home-prompt {
+    transition: box-shadow 0.2s var(--ease-out);
+  }
+
+  /* Biểu đồ loss (SVG tự vẽ) */
+  .chart {
+    @apply w-full rounded-xl border bg-card p-3;
+  }
+  .chart-line {
+    fill: none;
+    stroke: var(--primary);
+    stroke-width: 1.5;
+  }
+  .chart-dot {
+    fill: var(--primary);
+  }
+  .chart-axis {
+    stroke: var(--border);
+  }
+  .chart-label {
+    fill: var(--muted-foreground);
+    font-size: 11px;
+  }
+}
+
+@keyframes flow-x {
+  0% { left: 0; opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { left: calc(100% - 6px); opacity: 0; }
+}
+@keyframes row-flash {
+  0% { background-color: color-mix(in oklab, var(--info) 16%, transparent); }
+  100% { background-color: transparent; }
+}
+@keyframes check-draw {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes tag-in {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes sweep {
+  to { left: 100%; }
+}
+@keyframes ping-ring {
+  to { box-shadow: 0 0 0 8px transparent; }
+}
+@keyframes home-spin {
+  to { rotate: 360deg; }
+}
+@keyframes home-bar {
+  from { transform: scaleX(0); }
+}
+@keyframes dock-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flow-dot { animation: none; left: calc(50% - 3px); }
+  .row-changed td, .row-changed { animation: none; background-color: color-mix(in oklab, var(--info) 8%, transparent); }
+  .row-changed .chain-check path, .check-draw path { animation: none; stroke-dashoffset: 0; }
+  .changed-tag, .expand[data-open="true"] > div > *, .dock-in { animation: none; }
+  .expand { transition: none; }
+  .run-line::after { animation: none; left: 0; width: 100%; opacity: 0.6; }
+  .ping-once::after { animation: none; }
+  .home-rise { animation: rise-in-fade 0.2s linear both; }
+  .home-spin, .home-alert::after, .home-bar { animation: none; }
+  .home-row, .home-row .home-tile, .home-choice svg { transition: none; }
+  .home-row:hover { translate: none; }
+  .home-row:hover .home-tile, .home-choice:hover svg { scale: none; rotate: none; }
+  .home-leave > * { translate: none !important; }
+}
+@keyframes rise-in-fade {
+  from { opacity: 0; }
+}
+
+/*
+ * Khay 5 ô (chuỗi kiểm tra vẽ như khay gắp khối) và thanh trục sim → robot thật. Khối ở mỗi ô mang màu của bước đó
+ * trên trục; bước xong thì khối nằm trong ô, kẹp giữ khối là đang chạy, khối đổ là không đạt, ô viền vàng là chưa
+ * kiểm đủ, kẹp mở trên ô trống là chờ duyệt. Ô "Thật" gạch chéo: thử trên robot thật làm tay, ngoài phần mềm.
+ */
+@layer components {
+  .tray {
+    --p: 28px;
+    display: grid;
+    grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr));
+    background: var(--tray);
+    border-radius: 12px;
+    padding: calc(var(--p) * 0.6) 8px 8px;
+    box-shadow: inset 0 1px 2px rgb(21 27 34 / 0.1);
+  }
+  .tray[data-size="s"] { --p: 18px; border-radius: 8px; padding: 10px 4px 4px; }
+  .tray[data-size="l"] { --p: 42px; border-radius: 16px; padding: calc(var(--p) * 0.62) 12px 12px; }
+  .tray-slot { position: relative; display: flex; min-width: 0; flex-direction: column; align-items: center; gap: 4px; }
+  .tray-pad {
+    position: relative;
+    display: grid;
+    width: var(--p);
+    height: var(--p);
+    place-items: center;
+    border-radius: calc(var(--p) * 0.25);
+    border: 1.5px dashed color-mix(in oklab, var(--muted-foreground) 35%, transparent);
+  }
+  .tray-cube {
+    width: calc(var(--p) - 5px);
+    height: calc(var(--p) - 5px);
+    border-radius: calc(var(--p) * 0.2);
+    background: linear-gradient(150deg, color-mix(in oklab, var(--c) 68%, #fff) 0%, var(--c) 52%, color-mix(in oklab, var(--c) 76%, #000) 100%);
+    box-shadow: inset 0 calc(var(--p) * -0.1) 0 color-mix(in oklab, var(--c) 70%, #000), 0 2px 4px rgb(0 0 0 / 0.18);
+  }
+  .tray-slot[data-state="done"] .tray-pad,
+  .tray-slot[data-state="warn"] .tray-pad,
+  .tray-slot[data-state="fail"] .tray-pad,
+  .tray-slot[data-state="running"] .tray-pad { border-color: transparent; }
+  .tray-slot[data-state="warn"] .tray-cube { --c: var(--amber); }
+  .tray-slot[data-state="incomplete"] .tray-pad { border-color: var(--amber); }
+  .tray-slot[data-state="incomplete"] .tray-cube { --c: var(--amber); opacity: 0.4; }
+  .tray-slot[data-state="fail"] .tray-cube { --c: var(--danger); transform: rotate(22deg) translate(3px, 2px); }
+  .tray-slot[data-state="queued"] .tray-pad { border-color: var(--info); }
+  /* Không áp dụng cho tác vụ / model này: ô mờ, không có khối, không chặn duyệt. */
+  .tray-slot[data-state="skip"] .tray-pad { border-style: solid; opacity: 0.35; }
+  .tray-slot[data-state="running"] .tray-cube { transform: translateY(calc(var(--p) * -0.3)); animation: tray-lift 1.8s ease-in-out infinite; }
+  .tray-slot[data-state="running"] .tray-grip { animation: tray-lift 1.8s ease-in-out infinite; }
+  .tray-slot[data-state="review"] .tray-pad { border-color: var(--foreground); }
+  .tray-slot[data-state="real"] .tray-pad {
+    border: 1.5px solid var(--real);
+    background: repeating-linear-gradient(135deg, color-mix(in oklab, var(--real) 22%, transparent) 0 3px, transparent 3px 6px);
+  }
+  .tray-grip {
+    position: absolute;
+    left: 50%;
+    top: calc(var(--p) * -0.62);
+    width: calc(var(--p) + 4px);
+    height: calc(var(--p) * 0.7);
+    margin-left: calc(var(--p) * -0.5 - 2px);
+    color: var(--foreground);
+    opacity: 0.8;
+  }
+  .tray-label { font-size: 11px; color: var(--muted-foreground); white-space: nowrap; }
+  .tray[data-size="l"] .tray-label { font-size: 12px; }
+  .tray-slot[data-current="true"] .tray-label { color: var(--foreground); font-weight: 600; }
+  .tray-slot[data-state="real"] .tray-label { color: var(--real); }
+
+  .reality { position: relative; height: 6px; border-radius: 3px; background: color-mix(in oklab, var(--muted-foreground) 16%, transparent); }
+  .reality-fill { position: absolute; inset: 0 auto 0 0; width: calc(100% - 24px); border-radius: 3px; background: var(--sim-real); }
+  .reality-zone {
+    position: absolute;
+    top: -2px;
+    right: 0;
+    bottom: -2px;
+    width: 24px;
+    border-left: 2px solid var(--real);
+    border-radius: 0 4px 4px 0;
+    background: repeating-linear-gradient(135deg, color-mix(in oklab, var(--real) 26%, transparent) 0 3px, transparent 3px 6px);
+  }
+  .reality-node {
+    position: absolute;
+    top: 50%;
+    z-index: 1;
+    width: 12px;
+    height: 12px;
+    margin: -6px 0 0 -6px;
+    border-radius: 50%;
+    border: 2px solid var(--foreground);
+    background: var(--card);
+  }
+  .reality-node[data-state="running"] { border-color: var(--info); animation: reality-pulse 1.6s ease-out infinite; }
+  .reality-node[data-state="review"] { background: var(--foreground); }
+  .reality-node[data-state="fail"] { border-color: var(--danger); background: var(--danger); }
+  .reality-node[data-state="incomplete"] { border: 2px dashed var(--amber); }
+
+  /* Khung điều hướng tối (rail / sidebar mở rộng): vạch dải màu sim → thật ở đầu, mục đang chọn có vạch dưới nhãn. */
+  .nav-shell {
+    position: relative;
+    background: var(--nav);
+    color: var(--nav-foreground);
+  }
+  .nav-shell::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    background: linear-gradient(90deg, var(--s1), var(--s2), var(--s3), var(--s4), var(--s5));
+  }
+  .nav-current {
+    background: rgb(255 255 255 / 0.12);
+    color: #fff;
+  }
+  .nav-current::after {
+    content: "";
+    position: absolute;
+    left: 18px;
+    right: 18px;
+    bottom: 3px;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--sim-real);
+  }
+  .nav-live {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--info);
+    animation: nav-ping 1.8s ease-out infinite;
+  }
+  .nav-pop {
+    animation: nav-pop 0.22s var(--ease-out) both;
+  }
+
+  /* Ô số liệu kẻ lưới 2 cột (thẻ "Cần bạn quyết định") */
+  .fact-grid { display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; border: 1px solid var(--border); border-radius: 12px; }
+  .fact-grid > div { padding: 12px 16px; border-top: 1px solid var(--border); border-left: 1px solid var(--border); }
+  .fact-grid > div:nth-child(-n + 2) { border-top: 0; }
+  .fact-grid > div:nth-child(odd) { border-left: 0; }
+
+  /*
+   * Viền gradient của theme (dải sim → robot thật, như vạch đầu thanh điều hướng) cho component bấm được. Viền là một
+   * vòng mỏng vẽ bằng ::before + mask, nằm đúng lên viền 1px sẵn có, nên không đổi kích thước hay bố cục; hiện dần khi
+   * rê chuột hoặc focus bàn phím, nhấn thì khối lún nhẹ. Cùng một thiết kế cho sáng và tối: màu lấy từ token --s1…--s5
+   * (bản tối sáng hơn), đổi theo nút chuyển giao diện.
+   *   .gt-edge : thẻ / dòng / nút bấm được (thêm vào className).
+   *   Nút shadcn (default, outline, secondary), .home-row, .home-choice, .home-prompt: gắn thẳng ở đây, không sửa từng màn.
+   */
+  .gt-edge,
+  .home-row,
+  .home-choice,
+  .home-prompt,
+  [data-slot="button"]:is([data-variant="default"], [data-variant="outline"], [data-variant="secondary"]) {
+    position: relative;
+  }
+  .gt-edge::before,
+  .home-row::before,
+  .home-choice::before,
+  .home-prompt::before,
+  [data-slot="button"]:is([data-variant="default"], [data-variant="outline"], [data-variant="secondary"])::before,
+  [data-slot="dialog-content"]::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    z-index: 0;
+    padding: var(--edge-w, 1px);
+    border-radius: inherit;
+    background: var(--sim-real);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s var(--ease-out);
+  }
+  .gt-edge,
+  .home-row,
+  .home-prompt {
+    --edge-w: 1.5px;
+  }
+  .gt-edge:hover::before,
+  .gt-edge:focus-visible::before,
+  .gt-edge:has(:focus-visible)::before,
+  .gt-edge[aria-pressed="true"]::before,
+  .home-row:hover::before,
+  .home-row:has(:focus-visible)::before,
+  .home-choice:hover::before,
+  .home-choice:focus-visible::before,
+  .home-prompt:focus-within::before,
+  [data-slot="button"]:not(:disabled):is(:hover, :focus-visible)::before {
+    opacity: 1;
+  }
+  /* Thẻ bấm được: nhích lên 1px kèm bóng mềm khi rê, lún lại khi nhấn (nhấn nhanh hơn rê). */
+  .gt-edge {
+    transition:
+      translate 0.2s var(--ease-out),
+      scale 0.12s var(--ease-out),
+      box-shadow 0.2s var(--ease-out),
+      background-color 0.2s var(--ease-out);
+  }
+  .gt-edge:hover {
+    translate: 0 -1px;
+    box-shadow: 0 8px 18px -12px rgb(0 0 0 / 0.45);
+  }
+  .gt-edge:active {
+    translate: 0;
+    scale: 0.985;
+    box-shadow: none;
+  }
+  /* Nút: nhấn thì co nhẹ; nút chính có bóng màu primary lệch xuống khi rê. */
+  [data-slot="button"]:not(:disabled):active,
+  .home-choice:active {
+    scale: 0.97;
+  }
+  [data-slot="button"][data-variant="default"]:not(:disabled):hover {
+    box-shadow: 0 6px 14px -8px color-mix(in oklab, var(--primary) 70%, transparent);
+  }
+  /* Hộp thoại: viền gradient luôn hiện, nhạt hơn một chút, để hộp xác nhận nhận ra ngay là của app. */
+  [data-slot="dialog-content"]::before {
+    opacity: 0.75;
+  }
+  /* Dòng bảng: nền đổi dần thay vì nháy. */
+  .table tbody td {
+    transition: background-color 0.15s var(--ease-out);
+  }
+}
+
+@keyframes nav-ping {
+  0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--info) 55%, transparent); }
+  100% { box-shadow: 0 0 0 6px transparent; }
+}
+@keyframes nav-pop {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes tray-lift {
+  50% { transform: translateY(calc(var(--p) * -0.42)); }
+}
+@keyframes reality-pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--info) 45%, transparent); }
+  100% { box-shadow: 0 0 0 8px transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gt-edge,
+  .gt-edge:hover,
+  .gt-edge:active,
+  [data-slot="button"]:not(:disabled):active,
+  .home-choice:active {
+    translate: none;
+    scale: none;
+  }
+  .tray-slot[data-state="running"] .tray-cube,
+  .tray-slot[data-state="running"] .tray-grip,
+  .reality-node[data-state="running"],
+  .nav-live,
+  .nav-pop { animation: none; }
+}
+
+/* Cổng vào: đổi giữa đầu cổng và form bằng View Transitions (GatewayIntro). Ô mô tả và hai lựa chọn có
+   view-transition-name riêng nên "trượt" vào chỗ mới; phần còn lại mờ dần. Không áp cho lúc đổi sáng / tối
+   (data-theme-anim, ở trên), vì đổi màu có quy tắc riêng kể cả khi giảm chuyển động. */
+html:not([data-theme-anim])::view-transition-group(*) {
+  animation-duration: 320ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+html:not([data-theme-anim])::view-transition-old(root),
+html:not([data-theme-anim])::view-transition-new(root) {
+  animation-duration: 200ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-theme-anim])::view-transition-group(*),
+  html:not([data-theme-anim])::view-transition-old(*),
+  html:not([data-theme-anim])::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/*
+ * Trang giới thiệu (Landing.tsx). Tiêu đề lớn khít chữ; tường clip ở hero nghiêng 3D, ba cột trôi lên chậm lệch nhịp,
+ * mép mờ dần; khối hiện dần khi cuộn tới (.rise + IntersectionObserver). Giảm chuyển động: đứng yên, hiện ngay.
+ */
+.lp-display {
+  font-weight: 560;
+  letter-spacing: -0.035em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+.lp-wall {
+  perspective: 1400px;
+  mask-image:
+    linear-gradient(to right, transparent, #000 12%, #000 80%, transparent),
+    linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent);
+  mask-composite: intersect;
+}
+.lp-wall-plane {
+  transform: rotateY(18deg) rotateX(8deg) rotateZ(-4deg) scale(1.08);
+  transform-style: preserve-3d;
+}
+.lp-drift {
+  animation: lp-drift 38s linear infinite;
+}
+.lp-drift[data-speed="slow"] {
+  animation-duration: 52s;
+  animation-direction: reverse;
+}
+@keyframes lp-drift {
+  to { translate: 0 -50%; }
+}
+.lp-rise {
+  opacity: 0;
+  translate: 0 16px;
+  transition:
+    opacity 0.6s var(--ease-out),
+    translate 0.6s var(--ease-out);
+}
+.lp-rise[data-in] {
+  opacity: 1;
+  translate: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp-drift { animation: none; }
+  .lp-rise { opacity: 1; translate: none; transition: none; }
+}
+
+/*
+ * Pipeline (components/pipeline/StageFlow.tsx): đường nối và chấm sáng chạy dọc đoạn nối. Chấm chỉ dùng transform;
+ * giảm chuyển động thì chấm ẩn, nút đang chạy thôi nhấp nháy, đường nối vẫn còn.
+ */
+.pf-line {
+  fill: none;
+  stroke: color-mix(in oklab, var(--info) 35%, var(--border));
+  stroke-width: 2;
+}
+.pf-dot {
+  fill: var(--info);
+  filter: drop-shadow(0 0 4px color-mix(in oklab, var(--info) 70%, transparent));
+}
+.pf-stream {
+  position: absolute;
+  inset: -5px 0 auto;
+  height: 8px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.pf-stream i {
+  position: absolute;
+  inset: 0;
+  animation: pf-slide 1.4s linear infinite;
+}
+.pf-stream i + i {
+  animation-delay: -0.7s;
+}
+.pf-stream i::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--info);
+  box-shadow: 0 0 6px var(--info);
+}
+@keyframes pf-slide {
+  from { translate: 0 0; }
+  to { translate: 100% 0; }
+}
+.pf-pulse {
+  animation: pf-pulse 1.6s ease-out infinite;
+}
+@keyframes pf-pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--info) 45%, transparent); }
+  100% { box-shadow: 0 0 0 8px transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-dot, .pf-stream { display: none; }
+  .pf-pulse { animation: none; }
+}
+
+/* Workflow (app/workflow/WorkflowBoard.tsx): mũi tên "Huấn luyện lại" nét đứt chạy về Huấn luyện; giảm chuyển động thì đứng yên. */
+.wf-retrain {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+  animation: wf-dash 0.9s linear infinite;
+}
+@keyframes wf-dash {
+  to { stroke-dashoffset: -22; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wf-retrain { animation: none; }
+}
+
+/* Workflow: rê chuột vào nút đi tiếp, đoạn nối sang bước kế phát sáng (dải sáng chảy trong AdvanceGlow) và nút kế sáng viền. */
+.wf-advance {
+  stroke-width: 4;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 4px var(--info)) drop-shadow(0 0 10px color-mix(in oklab, var(--info) 70%, transparent));
+}
+.wf-lit {
+  box-shadow: 0 0 0 2px var(--info), 0 0 22px -2px color-mix(in oklab, var(--info) 80%, transparent);
+  transition: box-shadow 0.2s;
+}
+
+/*
+ * Bảng sơ đồ Workflow: bảng xanh đen như bảng vẽ kỹ thuật. Lưới phấn hai cỡ (ô 28px, ô lớn 112px), vệt bụi phấn mờ,
+ * tối dần ở mép. Đường nối và chữ ghi chú màu phấn; nút vẫn là thẻ sáng như nam châm dán trên bảng.
+ */
+.wf-board {
+  --chalk: rgb(236 241 232);
+  --chalk-hi: #f6e27a;
+  background-color: #1c2a24;
+  background-image:
+    radial-gradient(ellipse 60% 70% at 18% 20%, rgb(255 255 255 / 0.06), transparent 70%),
+    radial-gradient(ellipse 45% 60% at 82% 85%, rgb(255 255 255 / 0.045), transparent 70%),
+    linear-gradient(rgb(236 241 232 / 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(236 241 232 / 0.07) 1px, transparent 1px),
+    linear-gradient(rgb(236 241 232 / 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(236 241 232 / 0.03) 1px, transparent 1px);
+  background-size: auto, auto, 112px 112px, 112px 112px, 28px 28px, 28px 28px;
+  box-shadow:
+    inset 0 0 70px rgb(0 0 0 / 0.5),
+    0 0 0 1px #0e1813,
+    0 12px 28px -18px rgb(11 20 36 / 0.6);
+}
+.wf-board .pf-line {
+  stroke: rgb(236 241 232 / 0.5);
+}
+.wf-chalk-line {
+  fill: none;
+  stroke: rgb(236 241 232 / 0.62);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.wf-scribble {
+  opacity: 0.6;
+}
+.wf-chalk {
+  color: rgb(236 241 232 / 0.55);
+  text-shadow: 0 0 1px rgb(236 241 232 / 0.35), 0.5px 0.5px 0 rgb(236 241 232 / 0.12);
+}
+
+/* Tour từng màn: vùng sáng là một ô có bóng phủ cả màn, trượt giữa các component; ô giải thích hiện lên nhẹ. */
+/* Chỉ trượt (0.45s) lúc chuyển bước; lúc cuộn trang thì bám sát component, không trễ theo. */
+.tour-spot {
+  pointer-events: none;
+  border-radius: 14px;
+  box-shadow: 0 0 0 9999px rgb(10 15 25 / 0.47);
+}
+.tour-spot[data-moving] {
+  transition:
+    left 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    top 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+/*
+ * Viền của vùng sáng: một vệt gradient màu theme (sim → robot thật) chạy vòng quanh element đang được giới thiệu, trên
+ * nền một vòng gradient mờ. Góc quay là một custom property kiểu <angle> để trình duyệt nội suy được trong keyframes.
+ * Giảm chuyển động: vệt đứng yên, vòng gradient hiện đủ màu.
+ */
+@property --tour-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.tour-spot::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  padding: 2px;
+  border-radius: inherit;
+  background:
+    conic-gradient(from var(--tour-angle), transparent 0 55%, var(--s1) 68%, var(--s3) 80%, var(--s5) 92%, transparent 100%),
+    linear-gradient(90deg, color-mix(in oklab, var(--s1) 40%, transparent), color-mix(in oklab, var(--s3) 40%, transparent), color-mix(in oklab, var(--s5) 40%, transparent));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: tour-orbit 2.6s linear infinite;
+}
+@keyframes tour-orbit {
+  to { --tour-angle: 360deg; }
+}
+/* Ô AI Copilot trên rail: cùng viền gradient chạy vòng như vùng sáng của tour, kèm quầng sáng nhẹ. Giảm chuyển động: đứng yên. */
+.agent-orbit {
+  box-shadow: 0 0 14px -2px color-mix(in oklab, var(--s3) 55%, transparent);
+}
+.agent-orbit::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1.5px;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    conic-gradient(from var(--tour-angle), transparent 0 55%, var(--s1) 68%, var(--s3) 80%, var(--s5) 92%, transparent 100%),
+    linear-gradient(90deg, color-mix(in oklab, var(--s1) 45%, transparent), color-mix(in oklab, var(--s3) 45%, transparent), color-mix(in oklab, var(--s5) 45%, transparent));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: tour-orbit 2.6s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .agent-orbit::before { animation: none; }
+}
+/* Component chui một phần dưới topbar: khung như chạy tiếp xuống dưới topbar (lớp trên che), nên bỏ cạnh trên và góc bo trên. */
+.tour-spot[data-clipped] {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+.tour-spot[data-clipped]::before {
+  clip-path: inset(2px -4px -4px -4px);
+}
+/* Component đã khuất hẳn (dưới topbar hoặc ngoài màn hình): khung cao 0, không vẽ viền thành một vạch. */
+.tour-spot[data-empty]::before {
+  display: none;
+}
+/* Hộp giải thích của tour: cùng viền gradient như hộp thoại. */
+.tour-tip[role="dialog"]::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  border-radius: inherit;
+  background: var(--sim-real);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0.75;
+  pointer-events: none;
+}
+.tour-tip { animation: tour-in 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes tour-in { from { opacity: 0; translate: 0 6px; } }
+.tour-help-pulse::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 9999px;
+  border: 2px solid var(--primary);
+  animation: tour-ring 1.4s ease-out 2;
+  opacity: 0;
+}
+@keyframes tour-ring { from { opacity: 1; scale: 1; } to { opacity: 0; scale: 1.6; } }
+@media (prefers-reduced-motion: reduce) {
+  .tour-spot, .tour-spot[data-moving] { transition: none; }
+  .tour-tip, .tour-help-pulse::after { animation: none; }
+  .tour-spot::before { animation: none; background: var(--sim-real); }
+}
+
+/* Landing · năm bước tự chạy: thanh tiến trình dưới ô bước đang chạy, dấu ✓ của bước đã qua bật ra. */
+.lp-step-progress { animation: lp-step-progress var(--lp-step-ms, 6000ms) linear forwards; transform: scaleX(0); }
+@keyframes lp-step-progress { to { transform: scaleX(1); } }
+.lp-step-done { animation: lp-step-done 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes lp-step-done { from { scale: 0.3; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .lp-step-progress, .lp-step-done { animation: none; }
+}
+
+/* Landing · chữ hiện ra khi cuộn tới: tiêu đề trượt lên theo từng chữ (mặt nạ dòng), đoạn văn sáng dần theo chữ. */
+.lp-rv .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.1em; margin-bottom: -0.1em; }
+.lp-rv .w > * {
+  display: inline-block;
+  translate: 0 140%;
+  transition: translate 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--i, 0) * 45ms);
+}
+.lp-rv[data-in] .w > * { translate: 0 0; }
+.lp-fd .w { opacity: 0.15; transition: opacity 0.5s ease; transition-delay: calc(var(--i, 0) * 22ms); }
+.lp-fd[data-in] .w { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .lp-rv .w > * { translate: none; transition: none; }
+  .lp-fd .w { opacity: 1; transition: none; }
+}

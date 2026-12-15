@@ -29,12 +29,14 @@ import argparse
 import json
 import sys
 import time
-
-import numpy as np
+from pathlib import Path  # noqa: E402
 
 import embodiment as EMB
+import numpy as np
 from dual_orca_kin import FINGERS, Kin, rot_err
-from mhh_paths import ISAAC_SIM_DIR, ROOT
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))  # app.config: paths from .env
+from app.config import ISAAC_SIM_DIR, ROOT  # noqa: E402
 
 GR1 = ROOT / "datasets" / "external" / "gr1"
 OUT = GR1 / "retarget"
@@ -401,7 +403,6 @@ def retarget_demo(d, o, hz=25, verbose=True):
     Cg, Co = (Sg["left"] + Sg["right"]) / 2, (So["left"] + So["right"]) / 2
     Sv = np.array([s_x, s_scale, s_scale])
     mp = lambda p: Co + Sv * (p - Cg)  # noqa: E731
-    upper_o = {s: np.linalg.norm(o.elbow(s, W0) - So[s]) for s in SIDES}
 
     # finger-length ratio (index base -> tip, open hand)
     tg = d.tips("left", 0)

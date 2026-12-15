@@ -1,0 +1,17 @@
+# Ruff cho Training app cũ của Dũng: kế thừa luật ở thư mục gốc, chỉ nới luật đặt tên.
+#
+# Vì sao: script sim / động học dùng ký hiệu toán (ma trận R, T, J; tham số W0, Sv; biến l),
+# đổi tên trong code chỉ chạy được trong Isaac Sim thì dễ hỏng mà không test được. Backend
+# của app này đang chuyển vào src/ (ADR-012), nên đổi tên exception (`Invalid`, `Conflict`)
+# để lúc chuyển. Các luật khác (import, biến thừa, nhiều lệnh trên một dòng...) vẫn áp dụng.
+extend = "../../ruff.toml"
+
+[lint]
+extend-ignore = [
+  "N802", # tên hàm viết hoa: look_at_R, _T
+  "N803", # tham số viết hoa: R, W0
+  "N806", # biến viết hoa trong hàm: ma trận R, T, J
+  "N812", # import viết thường đặt alias hoa: import embodiment as EMB
+  "N818", # exception không có hậu tố Error: Invalid, Conflict
+  "E741", # tên biến một chữ l, I, O
+]

@@ -1,0 +1,135 @@
+{
+  "id": "yellowarm_two_orca_u8_twinbelt",
+  "version": 1,
+  "urdf": "YellowArm_Two_ORCA_U8_TwinBelt.urdf",
+  "usd": "usd/YellowArm_Two_ORCA_U8_TwinBelt_sim.usda",
+  "joint_groups": {
+    "torso": [
+      "waist_yaw"
+    ],
+    "left_arm": [
+      "left_yellowarm_joint1",
+      "left_yellowarm_joint2",
+      "left_yellowarm_joint3",
+      "left_yellowarm_joint4",
+      "left_yellowarm_joint5",
+      "left_yellowarm_joint6"
+    ],
+    "left_hand": [
+      "left_wrist",
+      "left_thumb_mcp",
+      "left_thumb_abd",
+      "left_thumb_pip",
+      "left_thumb_dip",
+      "left_index_abd",
+      "left_index_mcp",
+      "left_index_pip",
+      "left_middle_abd",
+      "left_middle_mcp",
+      "left_middle_pip",
+      "left_ring_abd",
+      "left_ring_mcp",
+      "left_ring_pip",
+      "left_pinky_abd",
+      "left_pinky_mcp",
+      "left_pinky_pip"
+    ],
+    "right_arm": [
+      "right_yellowarm_joint1",
+      "right_yellowarm_joint2",
+      "right_yellowarm_joint3",
+      "right_yellowarm_joint4",
+      "right_yellowarm_joint5",
+      "right_yellowarm_joint6"
+    ],
+    "right_hand": [
+      "right_wrist",
+      "right_thumb_mcp",
+      "right_thumb_abd",
+      "right_thumb_pip",
+      "right_thumb_dip",
+      "right_index_abd",
+      "right_index_mcp",
+      "right_index_pip",
+      "right_middle_abd",
+      "right_middle_mcp",
+      "right_middle_pip",
+      "right_ring_abd",
+      "right_ring_mcp",
+      "right_ring_pip",
+      "right_pinky_abd",
+      "right_pinky_mcp",
+      "right_pinky_pip"
+    ],
+    "head_camera": [
+      "head_camera_pan_joint",
+      "head_camera_tilt_joint"
+    ]
+  },
+  "action_spaces": {
+    "joint_full": {
+      "groups": [
+        "left_arm",
+        "left_hand",
+        "right_arm",
+        "right_hand",
+        "torso"
+      ]
+    },
+    "head_camera": {
+      "groups": [
+        "head_camera"
+      ]
+    },
+    "joint_full_head": {
+      "groups": [
+        "left_arm",
+        "left_hand",
+        "right_arm",
+        "right_hand",
+        "head_camera",
+        "torso"
+      ]
+    }
+  },
+  "control_hz": 25,
+  "limits": {
+    "from_urdf": true,
+    "vel_scale": 1.0
+  },
+  "angle_convention": "waist_yaw = CAD WaistControls.Q0 (+ = left seen from above); joint1..5 = CAD Q1..Q5; joint6 = CAD Q6 (forearm belt drive, axis perpendicular to the ORCA wrist); wrist = vendor ORCA v2 sign (CAD Q7); camera pan positive left, tilt positive down, rad",
+  "arm_dof_per_side": 6,
+  "replaces": "yellowarm_two_orca_u8_forearm_yaw; CAD YellowArm_Two_ORCAv2_U8_ForearmTwinBelt_Short.FCStd (approved 2026-12-12)",
+  "head_camera_presets_rad": {
+    "customer": [
+      -0.0,
+      -0.08186204205910941
+    ],
+    "shelf_left": [
+      1.2712643377249735,
+      0.5624818902298261
+    ],
+    "shelf_center": [
+      -0.0,
+      0.7267827489285981
+    ],
+    "shelf_right": [
+      -1.2712643377249735,
+      0.5624818902298261
+    ]
+  },
+  "sim_overrides": {
+    "note": "Simulation-only change on top of the URDF (URDF and USD untouched; dual_orca_rig writes it into the USD joints at load, Kin() reads it). Approved by Dung 2026-12-03: J1 (shoulder flexion, + = forward/up toward +Y, q = 0 = CAD Home, arm hanging) may turn up to 45 deg back and forward over the head to 225 deg; 45-135 deg behind the body is forbidden, like a human shoulder. The URDF range -6.14..-0.14 was copied from the older dual URDF (built for a robot facing -Y; yellowarm_orca_dual/embodiment.yaml carried the same fix as -1.0..4.0) and left the hanging arm against its stop, so reaching forward swung the arm back over the head. Hardware J1 limits are still unconfirmed.",
+    "since": "2026-12-03",
+    "joint_limits_rad": {
+      "left_yellowarm_joint1": [
+        -0.785,
+        3.927
+      ],
+      "right_yellowarm_joint1": [
+        -0.785,
+        3.927
+      ]
+    }
+  }
+}

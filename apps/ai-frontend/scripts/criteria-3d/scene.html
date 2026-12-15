@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>html,body{margin:0;background:#eef2f7;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script type="module">
+/*
+ * Bốn cảnh minh hoạ cho khối "Bốn chỉ tiêu" của landing (đơn vị mét, trục y hướng lên, mặt trước kệ ở z = 0, kệ sâu về -z).
+ *   first-try  : lấy đúng món ngay lần đầu, đặt vào thùng, đèn tháp xanh.
+ *   collateral : rút món đích ra, cuốn sách nằm trên nó trượt theo rồi rơi xuống sàn, đèn đỏ.
+ *   jetson     : cùng động tác, model chạy trên Jetson cạnh đế robot (xung dữ liệu theo cáp, vòng thời gian quanh đế).
+ *   handoff    : món đích bị hộp to chắn phía trước; robot tới trước ô, dừng, rút về, đèn hổ phách nhấp nháy.
+ * Robot đặt ngay trước cột ô đích nên đoạn cuối của tay luôn nằm ngang, đi thẳng vào ô; cổ tay luôn ở ngoài mép kệ.
+ * Mỗi khung có bước tự kiểm va chạm (tay / kẹp với các tấm kệ), lỗi nào cũng trả về cho script dựng.
+ */
+import * as THREE from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+const W = 960, H = 600;
+const canvas = document.getElementById("c");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H, false);
+renderer.setPixelRatio(1);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xeef2f7);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.55;
+
+const camera = new THREE.PerspectiveCamera(34, W / H, 0.05, 20);
+camera.position.set(2.2, 1.9, 2.6);           // chếch phải, cao: thấy robot đứng trước kệ, tay vươn ngang vào ô
+camera.lookAt(-0.2, 0.45, 0.35);
+
+const hemi = new THREE.HemisphereLight(0xffffff, 0xdbe3ee, 0.55);
+scene.add(hemi);
+const key = new THREE.DirectionalLight(0xffffff, 2.1);
+key.position.set(1.6, 3.2, 2.4);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.camera.left = -1.6; key.shadow.camera.right = 1.6; key.shadow.camera.top = 1.8; key.shadow.camera.bottom = -0.6;
+key.shadow.camera.near = 0.5; key.shadow.camera.far = 7;
+key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02; key.shadow.radius = 5;
+scene.add(key);
+const fill = new THREE.DirectionalLight(0xdbe8ff, 0.6);
+fill.position.set(-2.2, 1.6, 1.4);
+scene.add(fill);
+
+// ---------- Vật liệu (bảng màu landing) ----------
+const std = (color, rough = 0.5, metal = 0, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal, ...extra });
+const M = {
+  floor: std(0xe4eaf2, 0.85),
+  panel: std(0xf8fafc, 0.55),
+  lip: std(0x4cab97, 0.45),
+  back: std(0xe2e8f0, 0.7),
+  armWhite: std(0xf4f6f9, 0.32, 0.05),
+  armDark: std(0x2b3442, 0.42, 0.3),
+  steel: std(0x9aa6b6, 0.35, 0.8),
+  coral: std(0xe07a5f, 0.55), teal: std(0x4cab97, 0.55), amber: std(0xf2cc8f, 0.5), navy: std(0x2b4570, 0.55),
+  cream: std(0xf1ece2, 0.6), blue: std(0x4a7fd6, 0.5), slate: std(0x94a3b8, 0.6),
+  tote: std(0x4a7fd6, 0.55, 0, { transparent: true, opacity: 0.96 }),
+};
+
+const shadowed = (m) => { m.castShadow = true; m.receiveShadow = true; return m; };
+const box = (w, h, d, mat) => shadowed(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat));
+const cyl = (r, h, mat, seg = 28) => shadowed(new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg), mat));
+
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), M.floor);
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+
+// ---------- Kệ: 3 cột × 3 tầng ----------
+const CW = 0.44, CH = 0.30, D = 0.42, T = 0.018;          // ô trong: rộng, cao, sâu; độ dày tấm
+const TIERS = [0.25, 0.25 + CH + T, 0.25 + 2 * (CH + T)];  // mặt trên các tấm sàn
+const COLS = [-(CW + T), 0, CW + T];                       // tâm x các cột
+const panels = [];                                          // AABB các tấm để tự kiểm va chạm
+const shelf = new THREE.Group(); scene.add(shelf);
+function addPanel(cx, cy, cz, w, h, d, mat = M.panel) {
+  const m = box(w, h, d, mat); m.position.set(cx, cy, cz); shelf.add(m);
+  panels.push(new THREE.Box3().setFromCenterAndSize(new THREE.Vector3(cx, cy, cz), new THREE.Vector3(w, h, d)));
+}
+const totalW = 3 * CW + 4 * T, xL = -totalW / 2, xR = totalW / 2, topY = TIERS[2] + CH + T;
+for (const ty of [...TIERS, topY]) {                         // tấm ngang (mặt trên ở ty)
+  addPanel(0, ty - T / 2, -D / 2, totalW, T, D);
+  const lip = box(totalW, T * 1.25, 0.012, M.lip); lip.position.set(0, ty - T / 2, 0.006); shelf.add(lip);
+}
+for (let i = 0; i < 4; i++) {                                // tấm đứng
+  const x = xL + T / 2 + i * (CW + T);
+  addPanel(x, (TIERS[0] - T + topY) / 2, -D / 2, T, topY - TIERS[0] + T, D);
+  const lip = box(T * 1.25, topY - TIERS[0] + T, 0.012, M.lip); lip.position.set(x, (TIERS[0] - T + topY) / 2, 0.006); shelf.add(lip);
+}
+const back = box(totalW, topY - TIERS[0] + T, 0.012, M.back); back.position.set(0, (TIERS[0] - T + topY) / 2, -D - 0.006); shelf.add(back);
+for (const x of [xL + 0.02, xR - 0.02]) { const leg = box(0.04, TIERS[0], 0.04, M.armDark); leg.position.set(x, TIERS[0] / 2 - T / 2, -0.02); shelf.add(leg); const leg2 = leg.clone(); leg2.position.z = -D + 0.02; shelf.add(leg2); }
+
+// Hàng trong các ô khác (tĩnh)
+const FILL = [[0, 0], [0, 2], [1, 0], [1, 2], [2, 0], [2, 1], [2, 2], [0, 1]];
+FILL.forEach(([col, tier], k) => {
+  const x = COLS[col], y = TIERS[tier];
+  const a = box(0.1, 0.17 + (k % 3) * 0.03, 0.12, [M.teal, M.navy, M.cream][k % 3]); a.position.set(x - 0.11, y + a.geometry.parameters.height / 2, -0.2); shelf.add(a);
+  const b = cyl(0.045, 0.2 - (k % 2) * 0.04, [M.amber, M.coral, M.slate][k % 3]); b.position.set(x + 0.04, y + b.geometry.parameters.height / 2, -0.17); shelf.add(b);
+  if (k % 2 === 0) { const c = box(0.08, 0.12, 0.1, M.blue); c.position.set(x + 0.14, y + 0.06, -0.24); shelf.add(c); }
+});
+
+// Ô đích: cột giữa, tầng giữa
+const TY = TIERS[1], TZ = -0.2;
+const target = box(0.085, 0.17, 0.11, M.coral); scene.add(target);
+const tLabel = box(0.086, 0.04, 0.111, std(0xf8fafc, 0.6)); target.add(tLabel); tLabel.position.y = 0.02;
+const nLeft = box(0.08, 0.21, 0.12, M.teal); nLeft.position.set(-0.135, TY + 0.105, -0.21); scene.add(nLeft);
+const nRight = cyl(0.04, 0.19, M.amber); nRight.position.set(0.135, TY + 0.095, -0.19); scene.add(nRight);
+const book = box(0.13, 0.026, 0.1, M.navy); scene.add(book);            // cảnh kéo kèm: nằm trên món đích
+const blocker = box(0.3, 0.2, 0.07, std(0xc49a6c, 0.75)); scene.add(blocker);       // cảnh nhờ người: chắn trước món đích
+
+// ---------- Thùng nhận ----------
+const BASE = new THREE.Vector3(0, 0, 0.84);
+const TOTE = new THREE.Vector3(-0.74, 0, 0.84);
+const tote = new THREE.Group(); tote.position.copy(TOTE); scene.add(tote);
+{
+  const w = 0.38, h = 0.24, d = 0.32, t = 0.014;
+  const b0 = box(w, t, d, M.tote); b0.position.y = t / 2; tote.add(b0);
+  for (const s of [-1, 1]) {
+    const f = box(w, h, t, M.tote); f.position.set(0, h / 2, s * (d / 2 - t / 2)); tote.add(f);
+    const g = box(t, h, d, M.tote); g.position.set(s * (w / 2 - t / 2), h / 2, 0); tote.add(g);
+  }
+}
+
+// ---------- Đèn tháp trên trụ phải của kệ ----------
+const tower = new THREE.Group(); tower.position.set(xL + 0.04, topY, -0.03); scene.add(tower);
+const pole = cyl(0.012, 0.12, M.armDark); pole.position.y = 0.06; tower.add(pole);
+const LAMPS = {};
+[["red", 0xef4444], ["amber", 0xf59e0b], ["green", 0x22c55e]].forEach(([k, c], i) => {
+  const mat = new THREE.MeshStandardMaterial({ color: c, roughness: 0.3, emissive: c, emissiveIntensity: 0, transparent: true, opacity: 0.9 });
+  const m = cyl(0.04, 0.06, mat); m.position.y = 0.15 + i * 0.062; tower.add(m); LAMPS[k] = mat;
+});
+const cap = cyl(0.042, 0.014, M.armDark); cap.position.y = 0.15 + 3 * 0.062 - 0.024; tower.add(cap);
+
+// ---------- Jetson cạnh đế + cáp + vòng thời gian ----------
+const jetson = new THREE.Group(); jetson.position.set(0.42, 0, 0.98); scene.add(jetson);
+{
+  const body = box(0.16, 0.045, 0.12, M.armDark); body.position.y = 0.0225; jetson.add(body);
+  for (let i = -3; i <= 3; i++) { const fin = box(0.15, 0.03, 0.006, M.steel); fin.position.set(0, 0.06, i * 0.016); jetson.add(fin); }
+}
+const jLed = new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x22c55e, emissiveIntensity: 1.2 });
+const led = new THREE.Mesh(new THREE.SphereGeometry(0.008, 12, 12), jLed); led.position.set(0.07, 0.03, 0.061); jetson.add(led);
+const cablePath = new THREE.CatmullRomCurve3([new THREE.Vector3(0.34, 0.02, 0.98), new THREE.Vector3(0.24, 0.005, 1.0), new THREE.Vector3(0.12, 0.005, 0.95), new THREE.Vector3(0.09, 0.05, 0.88)]);
+const cable = shadowed(new THREE.Mesh(new THREE.TubeGeometry(cablePath, 40, 0.006, 8), M.armDark)); scene.add(cable);
+const pulses = [0, 1, 2].map(() => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.013, 12, 12), new THREE.MeshBasicMaterial({ color: 0x38bdf8 })); scene.add(m); return m; });
+const ringBg = new THREE.Mesh(new THREE.RingGeometry(0.2, 0.215, 64), new THREE.MeshBasicMaterial({ color: 0xcbd5e1, side: THREE.DoubleSide }));
+ringBg.rotation.x = -Math.PI / 2; ringBg.position.set(BASE.x, 0.002, BASE.z); scene.add(ringBg);
+let ringFg = null;
+function setRing(frac) {
+  if (ringFg) { scene.remove(ringFg); ringFg.geometry.dispose(); }
+  if (frac <= 0) { ringFg = null; return; }
+  ringFg = new THREE.Mesh(new THREE.RingGeometry(0.198, 0.217, 64, 1, Math.PI / 2, -frac * Math.PI * 2), new THREE.MeshBasicMaterial({ color: 0x4cab97, side: THREE.DoubleSide }));
+  ringFg.rotation.x = -Math.PI / 2; ringFg.position.set(BASE.x, 0.003, BASE.z); scene.add(ringFg);
+}
+
+// ---------- Biểu tượng nổi, luôn quay về phía camera (Sprite + canvas vẽ lại mỗi khung) ----------
+function hud(size, scale) {
+  const cv = document.createElement("canvas"); cv.width = cv.height = size;
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+  sp.scale.set(scale, scale, 1); sp.renderOrder = 10; scene.add(sp);
+  return { sp, tex, g: cv.getContext("2d"), n: size };
+}
+// Đồng hồ bấm giờ (cảnh Jetson): kim quay và cung xanh đầy dần theo thời gian lấy hàng; xong thì dừng, viền chuyển xanh.
+// Neo theo vị trí trên màn hình (NDC x, y) cách camera một khoảng cố định, để không che tay robot và ô đích.
+function pinToScreen(sp, nx, ny, dist) {
+  camera.updateMatrixWorld();                     // khung đầu chưa render lần nào: ma trận camera còn cũ
+  const v = new THREE.Vector3(nx, ny, 0.5).unproject(camera).sub(camera.position).normalize();
+  sp.position.copy(camera.position).addScaledVector(v, dist);
+}
+const watch = hud(256, 0.2);
+// drawWatch dùng trước khi khai báo hàm nên gọi lần đầu ở cuối file (texture sẵn ngay từ khung 0).
+function drawWatch(frac, done) {
+  const { g, n } = watch, c = n / 2, R = n * 0.36;
+  g.clearRect(0, 0, n, n);
+  g.save(); g.shadowColor = "rgba(15,23,42,0.22)"; g.shadowBlur = 18; g.shadowOffsetY = 6;
+  g.fillStyle = "#ffffff"; g.beginPath(); g.arc(c, c + 10, R + 12, 0, Math.PI * 2); g.fill(); g.restore();
+  g.fillStyle = "#2b3442"; g.beginPath(); g.roundRect(c - 16, c + 10 - R - 40, 32, 22, 6); g.fill();        // núm bấm
+  g.fillRect(c - 7, c + 10 - R - 22, 14, 12);
+  g.lineWidth = 12; g.strokeStyle = "#e2e8f0"; g.beginPath(); g.arc(c, c + 10, R, 0, Math.PI * 2); g.stroke();
+  g.strokeStyle = done ? "#22c55e" : "#4cab97"; g.lineCap = "round";
+  g.beginPath(); g.arc(c, c + 10, R, -Math.PI / 2, -Math.PI / 2 + Math.max(0.001, frac) * Math.PI * 2); g.stroke();
+  g.strokeStyle = "#94a3b8"; g.lineWidth = 4;
+  for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; g.beginPath(); g.moveTo(c + Math.sin(a) * (R - 20), c + 10 - Math.cos(a) * (R - 20)); g.lineTo(c + Math.sin(a) * (R - 30), c + 10 - Math.cos(a) * (R - 30)); g.stroke(); }
+  const a = frac * Math.PI * 2; g.strokeStyle = "#1e293b"; g.lineWidth = 7;
+  g.beginPath(); g.moveTo(c, c + 10); g.lineTo(c + Math.sin(a) * (R - 26), c + 10 - Math.cos(a) * (R - 26)); g.stroke();
+  g.fillStyle = "#1e293b"; g.beginPath(); g.arc(c, c + 10, 9, 0, Math.PI * 2); g.fill();
+  watch.tex.needsUpdate = true;
+}
+// Biển cảnh báo (cảnh nhờ người): tam giác hổ phách, dấu chấm than.
+const warn = hud(256, 0.3); warn.sp.position.set(0.12, 1.08, 0.3);
+{
+  const { g, n } = warn; g.clearRect(0, 0, n, n);
+  g.save(); g.shadowColor = "rgba(15,23,42,0.25)"; g.shadowBlur = 16; g.shadowOffsetY = 6;
+  g.fillStyle = "#f59e0b"; g.strokeStyle = "#ffffff"; g.lineWidth = 14; g.lineJoin = "round";
+  g.beginPath(); g.moveTo(n / 2, 30); g.lineTo(n - 26, n - 40); g.lineTo(26, n - 40); g.closePath(); g.stroke(); g.fill(); g.restore();
+  g.fillStyle = "#1e293b"; g.beginPath(); g.roundRect(n / 2 - 11, 92, 22, 74, 10); g.fill();
+  g.beginPath(); g.arc(n / 2, 190, 13, 0, Math.PI * 2); g.fill();
+  warn.tex.needsUpdate = true;
+}
+
+// ---------- Robot: đế, vai, cánh tay trên, cẳng tay, cổ tay, tay kẹp ----------
+const YS = 0.56, L1 = 0.56, L2 = 0.5, TL = 0.3;                   // độ cao vai, hai khâu, cổ tay → đầu ngón
+const ped = cyl(0.11, 0.46, M.armWhite); ped.position.set(BASE.x, 0.23, BASE.z); scene.add(ped);
+const pedFoot = cyl(0.15, 0.03, M.armDark); pedFoot.position.set(BASE.x, 0.015, BASE.z); scene.add(pedFoot);
+const yawCap = cyl(0.095, 0.08, M.armDark); yawCap.position.set(BASE.x, 0.5, BASE.z); scene.add(yawCap);
+const shoulderJ = cyl(0.075, 0.17, M.armDark); scene.add(shoulderJ);
+const elbowJ = cyl(0.062, 0.15, M.armDark); scene.add(elbowJ);
+const wristJ = cyl(0.05, 0.12, M.armDark); scene.add(wristJ);
+const upper = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.06, 1, 28), M.armWhite)); scene.add(upper);
+const fore = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.05, 1, 28), M.armWhite)); scene.add(fore);
+const tool = new THREE.Group(); scene.add(tool);                 // trục x của tool = hướng tay kẹp
+{
+  const flange = cyl(0.04, 0.03, M.armDark); flange.rotation.z = Math.PI / 2; flange.position.x = 0.04; tool.add(flange);
+  const hand = box(0.09, 0.06, 0.15, M.armWhite); hand.position.x = 0.1; tool.add(hand);
+  const band = box(0.02, 0.062, 0.152, M.armDark); band.position.x = 0.07; tool.add(band);
+}
+const FL = 0.08;                                                  // chiều dài ngón
+const fingers = [-1, 1].map((s) => { const f = box(FL, 0.035, 0.012, M.armDark); tool.add(f); return f; });
+function setGrip(half) { fingers.forEach((f, i) => f.position.set(TL - FL / 2, 0, (i ? 1 : -1) * (half + 0.006))); }
+
+const UP = new THREE.Vector3(0, 1, 0);
+const fwd = (yaw) => new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+function placeLink(mesh, a, b, radius, mat) {
+  const len = a.distanceTo(b);
+  mesh.position.copy(a).add(b).multiplyScalar(0.5);
+  mesh.quaternion.setFromUnitVectors(UP, b.clone().sub(a).normalize());
+  mesh.scale.set(1, len, 1);
+}
+function placeJoint(mesh, p, yaw) { mesh.position.copy(p); mesh.rotation.set(0, yaw, Math.PI / 2); }
+
+/** Đặt cả cánh tay theo pose đầu ngón: góc quay đế, khoảng cách ngang r từ trục đế, độ cao h, góc chúc p, nửa độ mở kẹp. */
+let JOINTS = null;
+function pose(yaw, r, h, p, half) {
+  const f = fwd(yaw);
+  const tip = BASE.clone().addScaledVector(f, r).setY(h);
+  const d = f.clone().multiplyScalar(Math.cos(p)).addScaledVector(UP, Math.sin(p));
+  const Wp = tip.clone().addScaledVector(d, -TL);
+  const S = new THREE.Vector3(BASE.x, YS, BASE.z);
+  const rw = Wp.clone().sub(S).dot(f), hw = Wp.y - S.y;
+  const Dd = Math.min(Math.hypot(rw, hw), L1 + L2 - 1e-4);
+  const a = Math.atan2(hw, rw) + Math.acos(THREE.MathUtils.clamp((L1 * L1 + Dd * Dd - L2 * L2) / (2 * L1 * Dd), -1, 1));
+  const E = S.clone().addScaledVector(f, L1 * Math.cos(a)).addScaledVector(UP, L1 * Math.sin(a));
+  placeLink(upper, S, E, 0.058); placeLink(fore, E, Wp, 0.048);
+  placeJoint(shoulderJ, S, yaw); placeJoint(elbowJ, E, yaw); placeJoint(wristJ, Wp, yaw);
+  const side = new THREE.Vector3().crossVectors(d, UP).normalize();
+  const up2 = new THREE.Vector3().crossVectors(side, d).normalize();
+  tool.position.copy(Wp);
+  tool.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(d, up2, side));
+  setGrip(half);
+  JOINTS = { S, E, W: Wp, tip, d };
+}
+
+// ---------- Tự kiểm va chạm ----------
+function collisions() {
+  const out = [];
+  const seg = (a, b, rad, name) => {
+    for (let i = 0; i <= 24; i++) {
+      const p = a.clone().lerp(b, i / 24);
+      for (const pb of panels) if (pb.clone().expandByScalar(rad).containsPoint(p)) { out.push(name); return; }
+    }
+  };
+  const { S, E, W: Wp, d } = JOINTS;
+  seg(S, E, 0.058, "cánh tay trên"); seg(E, Wp, 0.048, "cẳng tay");
+  seg(Wp, Wp.clone().addScaledVector(d, 0.14), 0.075, "thân tay kẹp");   // nửa bề rộng tay kẹp 0,075
+  for (const f of fingers) { const a = f.localToWorld(new THREE.Vector3(-FL / 2, 0, 0)), b = f.localToWorld(new THREE.Vector3(FL / 2, 0, 0)); seg(a, b, 0.017, "ngón kẹp"); }
+  return [...new Set(out)];
+}
+
+// ---------- Kịch bản ----------
+const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const OPEN = 0.062, SHUT = 0.0425, PRE = 0.84 - 0.1;        // nửa độ mở; r khi đầu ngón ở ngoài mép kệ (z = 0,1)
+const RIN = 0.84 + 0.24, HG = TY + 0.085;                     // r khi đầu ngón sâu tới z = -0.24; độ cao giữa món
+const HOME = { yaw: 0, r: 0.62, h: HG + 0.12, p: 0, g: OPEN };
+const keys = {
+  pick: [
+    [0.0, HOME], [0.12, { yaw: 0, r: PRE, h: HG, p: 0, g: OPEN }], [0.27, { yaw: 0, r: RIN, h: HG, p: 0, g: OPEN }],
+    [0.33, { yaw: 0, r: RIN, h: HG, p: 0, g: SHUT }], [0.36, { yaw: 0, r: RIN, h: HG + 0.015, p: 0, g: SHUT }],
+    [0.5, { yaw: 0, r: 0.6, h: HG + 0.015, p: 0, g: SHUT }], [0.64, { yaw: Math.PI / 2, r: 0.74, h: 0.66, p: -1.15, g: SHUT }],
+    [0.71, { yaw: Math.PI / 2, r: 0.74, h: 0.5, p: -1.15, g: SHUT }], [0.76, { yaw: Math.PI / 2, r: 0.74, h: 0.5, p: -1.15, g: OPEN }],
+    [0.84, { yaw: Math.PI / 2, r: 0.7, h: 0.7, p: -0.8, g: OPEN }], [1.0, HOME],
+  ],
+  handoff: [
+    [0.0, HOME], [0.18, { yaw: 0, r: PRE, h: HG + 0.02, p: 0, g: OPEN }], [0.27, { yaw: 0, r: PRE + 0.03, h: HG + 0.02, p: 0, g: OPEN }],
+    [0.42, { yaw: 0, r: PRE + 0.03, h: HG + 0.02, p: 0, g: OPEN }], [0.6, { yaw: 0, r: 0.58, h: HG + 0.16, p: 0.05, g: OPEN }], [1.0, HOME],
+  ],
+};
+function sample(list, u) {
+  let i = 0; while (i < list.length - 2 && u > list[i + 1][0]) i++;
+  const [t0, a] = list[i], [t1, b] = list[i + 1], k = ease((u - t0) / (t1 - t0));
+  return { yaw: lerp(a.yaw, b.yaw, k), r: lerp(a.r, b.r, k), h: lerp(a.h, b.h, k), p: lerp(a.p, b.p, k), g: lerp(a.g, b.g, k) };
+}
+const GRAB = 0.33, DROP = 0.76;
+const TOTE_REST = new THREE.Vector3(TOTE.x, 0.014 + 0.085, TOTE.z);
+
+function lamp(k) { for (const n of Object.keys(LAMPS)) LAMPS[n].emissiveIntensity = n === k ? 1.6 : 0.03; }
+const rel = new THREE.Matrix4();
+function carry(obj, u) {                                       // món đi theo tay kẹp từ lúc kẹp tới lúc thả
+  if (u < GRAB || u >= DROP) return false;
+  const m = tool.matrixWorld.clone().multiply(rel);
+  m.decompose(obj.position, obj.quaternion, new THREE.Vector3());
+  return true;
+}
+
+window.renderFrame = function (mode, u) {
+  pinToScreen(watch.sp, 0.74, 0.56, 1.5);
+  book.visible = mode === "collateral"; blocker.visible = mode === "handoff";
+  for (const o of [jetson, cable, ...pulses]) o.visible = mode === "jetson";
+  ringBg.visible = false; setRing(0); lamp(null);
+  watch.sp.visible = mode === "jetson"; warn.sp.visible = false;
+  target.position.set(0, TY + 0.085, TZ); target.quaternion.identity();
+  if (mode === "handoff") {
+    const s = sample(keys.handoff, u); pose(s.yaw, s.r, s.h, s.p, s.g);
+    blocker.position.set(0.01, TY + 0.1, -0.08);
+    if (u > 0.4) {
+      lamp(Math.floor(u * 14) % 2 === 0 ? "amber" : null);
+      // Bật lên (hơi nảy) rồi nhấp nhô nhẹ, tắt trước khi vòng lặp quay lại đầu.
+      const k = Math.min(1, (u - 0.4) / 0.06), out = u > 0.94 ? Math.max(0, 1 - (u - 0.94) / 0.05) : 1;
+      const pop = (k < 1 ? 1.25 * k - 0.25 * k * k * k : 1) * out;
+      warn.sp.visible = pop > 0.01; warn.sp.scale.setScalar(0.3 * pop);
+      warn.sp.position.y = 1.08 + 0.015 * Math.sin(u * Math.PI * 10);
+    }
+  } else {
+    const s = sample(keys.pick, u); pose(s.yaw, s.r, s.h, s.p, s.g);
+    // Tư thế tay kẹp đúng lúc kẹp xong: tính ma trận món so với tay kẹp một lần.
+    const saved = { ...s }; const g = sample(keys.pick, GRAB); pose(g.yaw, g.r, g.h, g.p, g.g); tool.updateMatrixWorld(true);
+    rel.copy(tool.matrixWorld).invert().multiply(new THREE.Matrix4().compose(new THREE.Vector3(0, TY + 0.085, TZ), new THREE.Quaternion(), new THREE.Vector3(1, 1, 1)));
+    pose(saved.yaw, saved.r, saved.h, saved.p, saved.g); tool.updateMatrixWorld(true);
+    if (!carry(target, u) && u >= DROP) {
+      // Rơi từ đúng chỗ tay kẹp mở ra xuống đáy thùng.
+      const dp = sample(keys.pick, DROP); pose(dp.yaw, dp.r, dp.h, dp.p, dp.g); tool.updateMatrixWorld(true);
+      const m = tool.matrixWorld.clone().multiply(rel); const q0 = new THREE.Quaternion(); const p0 = new THREE.Vector3(); m.decompose(p0, q0, new THREE.Vector3());
+      pose(saved.yaw, saved.r, saved.h, saved.p, saved.g); tool.updateMatrixWorld(true);
+      const k = Math.min(1, (u - DROP) / 0.04);
+      target.position.lerpVectors(p0, TOTE_REST, k * k); target.quaternion.copy(q0).slerp(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI / 2, 0)), k);
+    }
+    if (mode === "collateral") {
+      // Sách nằm trên món đích: theo món ra khỏi ô, khi tay quay nhanh về thùng thì trượt khỏi và rơi xuống sàn.
+      const SLIP = 0.53, LAND = 0.6;
+      if (u < SLIP) {
+        book.position.copy(target.position).add(new THREE.Vector3(0.015, 0.085 + 0.013, 0.005)); book.quaternion.copy(target.quaternion);
+      } else {
+        const st = sample(keys.pick, SLIP); pose(st.yaw, st.r, st.h, st.p, st.g); tool.updateMatrixWorld(true);
+        const m0 = tool.matrixWorld.clone().multiply(rel); const p0 = new THREE.Vector3().setFromMatrixPosition(m0).add(new THREE.Vector3(0.015, 0.098, 0.005));
+        pose(saved.yaw, saved.r, saved.h, saved.p, saved.g); tool.updateMatrixWorld(true);
+        // Rơi theo đường parabol xuống khoảng sàn trống giữa kệ và robot, lật nghiêng khi rơi rồi nằm yên.
+        const k = Math.min(1, (u - SLIP) / (LAND - SLIP));
+        const L = new THREE.Vector3(0.3, 0.013, 0.36);
+        book.position.set(lerp(p0.x, L.x, k), lerp(p0.y, L.y, k * k) + 0.06 * Math.sin(k * Math.PI) * (1 - k), lerp(p0.z, L.z, k));
+        book.rotation.set(-1.1 * Math.sin(k * Math.PI), 0.6 * k, 0.9 * Math.sin(k * Math.PI));
+        if (k >= 1) { book.position.copy(L); book.rotation.set(0, 0.6, 0); }
+      }
+      if (u > LAND) lamp(Math.floor(u * 14) % 2 === 0 ? "red" : null);
+    } else if (u > DROP) lamp("green");
+    if (mode === "jetson") {
+      for (let i = 0; i < pulses.length; i++) pulses[i].position.copy(cablePath.getPointAt(((u * 4) + i / 3) % 1));
+      jLed.emissiveIntensity = Math.floor(u * 24) % 2 ? 0.25 : 1.6;
+      drawWatch(Math.min(1, u / DROP), u >= DROP);
+    }
+  }
+  renderer.render(scene, camera);
+  return collisions();
+};
+drawWatch(0, false);
+window.setCam = (px, py, pz, lx, ly, lz, fov) => { camera.position.set(px, py, pz); camera.fov = fov; camera.updateProjectionMatrix(); camera.lookAt(lx, ly, lz); };
+window.ready = true;
+</script>
+</body>
+</html>

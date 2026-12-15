@@ -12,7 +12,7 @@ import sys
 import time
 from pathlib import Path
 
-import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))  # scripts/ (shared modules)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # scripts/ (shared modules)
 ROOT = Path(__file__).resolve().parents[2]
 RAW_CLEAN = ROOT / "datasets" / "raw" / "yellowarm_stack3"
 RAW_DART = [ROOT / "datasets" / "raw" / f"yellowarm_stack3_dart_{w}" for w in "ab"]

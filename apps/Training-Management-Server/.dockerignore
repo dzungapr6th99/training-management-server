@@ -1,0 +1,38 @@
+# Local environment & secrets
+.env
+.env.*
+!.env.example
+
+# Python caches & virtualenvs
+**/__pycache__/
+**/*.pyc
+.ruff_cache/
+backend/.venv/
+env/
+env_isaacsim/
+isaacsim/
+
+# Local SQLite DB & runtime logs
+backend/data/
+*.db
+*.db-journal
+*.db-wal
+*.log
+
+# Frontend dependencies & local build (rebuilt cleanly in multi-stage Docker)
+frontend/node_modules/
+frontend/dist/
+
+# Large local data directories (mount via volume at /data in production)
+datasets/
+outputs/
+results/
+logs/
+models/
+assets/
+bundles/
+design/
+
+# Git
+.git/
+.gitignore

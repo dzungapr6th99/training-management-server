@@ -49,6 +49,9 @@ CREATE TABLE IF NOT EXISTS robot_user (
 CREATE TABLE IF NOT EXISTS model_user (
   id TEXT PRIMARY KEY, data TEXT, hidden INTEGER DEFAULT 0, custom INTEGER DEFAULT 0, updated TEXT
 );
+CREATE TABLE IF NOT EXISTS device (
+  id TEXT PRIMARY KEY, name TEXT, url TEXT, robot_id TEXT, token TEXT, notes TEXT, created TEXT, updated TEXT
+);
 CREATE TABLE IF NOT EXISTS job (
   id INTEGER PRIMARY KEY AUTOINCREMENT, type TEXT, name TEXT, status TEXT, command TEXT, params TEXT, gpu INTEGER,
   pid INTEGER, log TEXT, created TEXT, started TEXT, ended TEXT, exit_code INTEGER, result TEXT

@@ -1,0 +1,52 @@
+{
+  "id": "pi05",
+  "name": "Pi0.5 (Physical Intelligence OpenPI)",
+  "vendor": "Physical Intelligence",
+  "runner": "openpi_native",
+  "description": "Official LIBERO training recipes. The uploaded dataset must provide the observation and action keys required by the selected OpenPI recipe.",
+  "base_model": {
+    "label": "gs://openpi-assets/checkpoints/pi05_base",
+    "repo_env": "STUDIO_OPENPI_REPO",
+    "python_env": "STUDIO_OPENPI_PYTHON",
+    "default_backend": "jax",
+    "default_config": "pi05_libero"
+  },
+  "architecture": [],
+  "modes": [
+    {
+      "id": "libero",
+      "name": "Pi0.5 LIBERO",
+      "recommended": true,
+      "modules": {},
+      "defaults": {
+        "steps": 30000,
+        "batch_size": 32,
+        "openpi_backend": "jax",
+        "openpi_config": "pi05_libero"
+      }
+    }
+  ],
+  "params": [
+    {
+      "key": "steps",
+      "label": "Training steps",
+      "type": "int",
+      "tier": "basic",
+      "min": 1,
+      "max": 200000,
+      "cli": "--num-train-steps={v}"
+    },
+    {
+      "key": "batch_size",
+      "label": "Batch size",
+      "type": "int",
+      "tier": "basic",
+      "min": 1,
+      "max": 128,
+      "cli": "--batch-size={v}"
+    }
+  ],
+  "extra_args": [
+    "--no-wandb-enabled"
+  ]
+}

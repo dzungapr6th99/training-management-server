@@ -11,7 +11,8 @@ Sources (do not change without updating the source):
   limits: embodiment.limits = URDF + embodiment.yaml sim_overrides (J1 range moved so the robot faces +Y, arm torques
          industrial class); overridden joint limits are written to the USD joints here (the importer used the URDF).
   arm  : same drive model as the gripper humanoid (yellow_arm.usd: near-rigid position drive), maxForce = effort,
-         maxJointVelocity = scripts/data/humanoid.json arm_limits.velocity_used_rad_s (real moteus velocity limits).
+         maxJointVelocity = scripts/data/humanoid.json arm_limits.velocity_used_rad_s (real moteus velocity limits) on the
+         7-joint arm; on another arm (U8 dual arm, 5 joints) the URDF velocity of each joint.
   hand : design/orcahand/urdf_usd/orcahand_description/assets/mjcf/options.xml (ORCA team's servo model), max torque overridden by
          embodiment.yaml sim_overrides.hand_max_torque_nm (19 kg*cm servos = 1.86 N*m):
          kp 2.0 Nm/rad, forcerange +-1 Nm, damping 0.1 Nm*s/rad, armature 0.001 kg*m^2.
@@ -52,6 +53,7 @@ def find_articulation_root(stage, under):
 def apply_rig(stage, under, embodiment, self_collision=False, pos_iters=32, vel_iters=4):
     """Author articulation + drive settings on every robot joint below `under`. Returns (root_path, n_joints)."""
     names = set(embodiment.action_space("joint_full"))
+    n_arm = len(embodiment.groups["right_arm"])
     root = find_articulation_root(stage, under)
     if root is None:
         raise RuntimeError(f"no ArticulationRootAPI below {under}")
@@ -72,11 +74,17 @@ def apply_rig(stage, under, embodiment, self_collision=False, pos_iters=32, vel_
         dr = UsdPhysics.DriveAPI.Apply(p, "angular")
         dr.CreateTypeAttr("force")
         pj = PhysxSchema.PhysxJointAPI.Apply(p)
-        if is_arm(jn):
+        if jn == "base_yaw_joint":  # turning dock (2026-12-12): near-rigid position drive as the arm, URDF effort/velocity
             dr.CreateStiffnessAttr(ARM_STIFFNESS)
             dr.CreateDampingAttr(ARM_DAMPING)
             dr.CreateMaxForceAttr(float(lim["effort"]))
-            pj.CreateMaxJointVelocityAttr(float(math.degrees(ARM_VEL_RAD_S[arm_index(jn)])))
+            pj.CreateMaxJointVelocityAttr(float(math.degrees(lim["velocity"])))
+        elif is_arm(jn):
+            dr.CreateStiffnessAttr(ARM_STIFFNESS)
+            dr.CreateDampingAttr(ARM_DAMPING)
+            dr.CreateMaxForceAttr(float(lim["effort"]))
+            vel = ARM_VEL_RAD_S[arm_index(jn)] if n_arm == len(ARM_VEL_RAD_S) else lim["velocity"]
+            pj.CreateMaxJointVelocityAttr(float(math.degrees(vel)))
         else:
             dr.CreateStiffnessAttr(HAND_KP * D2R)
             dr.CreateDampingAttr(HAND_KD * D2R)

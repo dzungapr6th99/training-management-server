@@ -1,0 +1,23 @@
+{
+  "cases": [
+    {"id":"screen-01","question":"Chạy eval bản này chỉ E01 10 trial","action":"read","suites":"E01","trials":"10"},
+    {"id":"screen-02","question":"Mở screening E01 và E02","action":"read","suites":"E01,E02","trials":"20"},
+    {"id":"screen-03","question":"Mở eval E03","action":"clarify"},
+    {"id":"screen-04","question":"Chuẩn bị eval E01 trên v99","action":"clarify"},
+    {"id":"screen-05","question":"Mở eval E01 101 trial","action":"clarify"},
+    {"id":"screen-06","question":"Mở eval E01","context":false,"action":"clarify"},
+    {"id":"screen-07","question":"Mở eval E01 final test","action":"unsupported"},
+    {"id":"screen-08","question":"Chuẩn bị screening E1 5 lượt","action":"read","suites":"E01","trials":"5"},
+    {"id":"screen-09","question":"Chạy eval cho E01","path":"/jobs/78","source":"eval","version":"v1","action":"read","suites":"E01","trials":"20","model":"run-0011/004000"},
+    {"id":"screen-10","question":"Chạy eval cho E01","path":"/jobs/78","source":"train","action":"read","suites":"E01","trials":"20","model":"run-0011/004000"},
+    {"id":"screen-11","question":"Chạy eval cho E01","path":"/jobs/78","source":"running_train","action":"clarify"},
+    {"id":"screen-12","question":"Chạy eval cho E01","path":"/jobs/78","source":"missing","action":"clarify"},
+    {"id":"screen-13","question":"Chạy eval cho E01 từ job #80","path":"/jobs/78","source":"explicit","action":"read","suites":"E01","trials":"20","model":"run-0011/004000"},
+    {"id":"screen-14","question":"Chạy eval E01 cho run-001/020000","path":"/jobs/78","source":"missing","action":"read","suites":"E01","trials":"20"},
+    {"id":"screen-15","question":"chỉ E02","path":"/validate/noise-dev","action":"read","suites":"E02","trials":"20"},
+    {"id":"screen-16","question":"Chạy eval chỉ E02","path":"/jobs/78","source":"eval","action":"read","suites":"E02","trials":"20","model":"run-0011/004000"},
+    {"id":"screen-17","question":"Chỉ E02 và E01","path":"/validate/noise-dev","action":"read","suites":"E02,E01","trials":"20"},
+    {"id":"screen-18","question":"chỉ E02","path":"modal","action":"read","suites":"E02","trials":"20"},
+    {"id":"screen-19","question":"chạy eval cho bản này chỉ E02 10 trial","path":"/jobs/78","source":"eval","action":"read","suites":"E02","trials":"10","model":"run-0011/004000"}
+  ]
+}

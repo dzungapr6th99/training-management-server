@@ -13,6 +13,7 @@ Run detached with the SmolVLA env:  env\\python.exe -u scripts\\train_pipeline.p
   lerobot-train, checkpoints, command line.
 """
 import json
+import os
 import re
 import subprocess
 import sys
@@ -20,33 +21,34 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-LOG = ROOT / "logs" / "train_pipeline.log"
-DATA_LOG = ROOT / "logs" / "pallet_pipeline.log"
-# lerobot-train.exe has an absolute python path baked in -> always go through the interpreter
-TRAIN = [str(ROOT / "env" / "python.exe"), "-m", "lerobot.scripts.lerobot_train"]
+sys.path.insert(0, str(ROOT / "backend"))
+from app import config as C  # noqa: E402
+
+LOG = C.LOGS / "train_pipeline.log"
+DATA_LOG = C.LOGS / "pallet_pipeline.log"
+TRAIN = C.LEROBOT_TRAIN
 DS_NAME = "yellowarm_pallet_all"
-DS = ROOT / "datasets" / "lerobot" / DS_NAME
-ENV = {**__import__("os").environ, "HF_HOME": str(ROOT / "models" / "hf_home"), "HF_HUB_OFFLINE": "1",
-       "HF_DATASETS_CACHE": str(Path(ROOT.anchor) / "hfds"), "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}  # pi05 prints a non-cp1252 char after loading; a crash there drops the weights
+ENV = {**os.environ, "HF_HOME": str(C.HF_HOME), "HF_HUB_OFFLINE": C.HF_HUB_OFFLINE,
+       "HF_DATASETS_CACHE": str(C.HF_DATASETS_CACHE), "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
 WAIT_MAX_SEC = 6 * 3600
 
 def hf_snapshot(repo):
     """Local snapshot dir of a cached hub repo: on Windows lerobot turns 'org/name' into a Path ('org\name') and then
     silently builds the policy WITHOUT pretrained weights, so the large VLAs are always given a local directory."""
-    snaps = sorted((ROOT / "models" / "hf_home" / "hub" / f"models--{repo.replace('/', '--')}" / "snapshots").iterdir())
+    snaps = sorted((C.HF_HOME / "hub" / f"models--{repo.replace('/', '--')}" / "snapshots").iterdir())
     return snaps[-1]
 
 
-COMMON = ["--policy.push_to_hub=false", f"--dataset.repo_id=local/{DS_NAME}", f"--dataset.root={DS}",
-          "--dataset.video_backend=pyav", "--batch_size=8", "--num_workers=4", "--log_freq=200", "--wandb.enable=false"]
+COMMON = ["--policy.push_to_hub=false", "--dataset.video_backend=pyav", "--num_workers=4", "--log_freq=200", "--wandb.enable=false"]
 RUNS = [
     {"run": "act_pallet_all", "model": "act", "init": "scratch (lerobot defaults)", "steps": 100000, "save_freq": 20000,
      "args": ["--policy.type=act", "--policy.device=cuda"]},
     {"run": "smolvla_pallet_all", "model": "smolvla", "init": "models/smolvla_base_humanoid", "steps": 40000,
-     "save_freq": 10000, "args": [f"--policy.path={ROOT / 'models' / 'smolvla_base_humanoid'}"]},
+     "save_freq": 10000, "args": [f"--policy.path={C.SMOLVLA_BASE[16]}"]},
     # added 2026-10-10 (user request): the two large VLAs, sized for 16 GB (frozen VLM, bf16, gradient checkpointing)
     {"run": "pi05_pallet_all", "model": "pi05", "init": "lerobot/pi05_base (expert-only fine-tune)", "steps": 20000,
-     "save_freq": 5000, "args": ["--policy.type=pi05", f"--policy.pretrained_path={hf_snapshot('lerobot/pi05_base')}",
+     "save_freq": 5000, "hub": ("--policy.pretrained_path", "lerobot/pi05_base"),
+     "args": ["--policy.type=pi05",
                                  "--policy.device=cuda", "--policy.dtype=bfloat16", "--policy.gradient_checkpointing=true",
                                  "--policy.freeze_vision_encoder=true", "--policy.train_expert_only=true",
                                  "--policy.scheduler_decay_steps=20000",
@@ -54,7 +56,8 @@ RUNS = [
                                  '"observation.images.camera2": "observation.images.left_wrist_0_rgb", '
                                  '"observation.images.camera3": "observation.images.right_wrist_0_rgb"}']},
     {"run": "groot_pallet_all", "model": "groot", "init": "nvidia/GR00T-N1.7-3B (LLM + vision + DiT frozen, bf16)", "steps": 20000,
-     "save_freq": 5000, "args": ["--policy.type=groot", f"--policy.base_model_path={hf_snapshot('nvidia/GR00T-N1.7-3B')}",
+     "save_freq": 5000, "hub": ("--policy.base_model_path", "nvidia/GR00T-N1.7-3B"),
+     "args": ["--policy.type=groot",
                                  "--policy.embodiment_tag=new_embodiment", "--policy.use_relative_actions=false",
                                  "--policy.use_bf16=true", "--policy.device=cuda",
                                  # 16 GB: with the DiT trainable it is 1.62B learnable params in fp32 (+AdamW) ->
@@ -63,9 +66,25 @@ RUNS = [
 ]
 
 
+ORCA_RUN = {
+    "run": "smolvla_dual_orca_pick_v1", "model": "smolvla", "init": "models/smolvla_base",
+    "dataset": "dual_orca_pick_v1_all", "steps": 40000, "save_freq": 10000,
+    "args": ["--policy.type=smolvla", f"--policy.pretrained_path={C.MODELS / 'smolvla_base'}",
+             "--policy.device=cuda"],
+}
+
+
+# U8 shop task, side grasp with the EgoDex human synergy (STUDIO_HAND_SYNERGY=egodex_v2), joint_full 44-D
+SHOP_RUN = {**next(c for c in RUNS if c["run"] == "groot_pallet_all"),
+            "run": "groot_shop_v2", "dataset": "dual_orca_shop_v2"}  # new forearm (STS3215VertCompact), V grasp, upright place
+# same 200 episodes, only the head Astra camera (the U8 CAD has no wrist cameras; groot_shop_v2 used the sim-only ones)
+SHOP_HEAD_RUN = {**SHOP_RUN, "run": "groot_shop_v2_head", "dataset": "dual_orca_shop_v2_head", "save_freq": 10000}
+
+
 def log(msg):
     line = f"{time.strftime('%Y-%m-%d %H:%M:%S')} {msg}"
     print(line, flush=True)
+    LOG.parent.mkdir(parents=True, exist_ok=True)
     with open(LOG, "a", encoding="utf-8") as f:
         f.write(line + "\n")
 
@@ -101,10 +120,12 @@ def parse_train_log(path):
 
 
 def train(cfg):
-    out = ROOT / "outputs" / cfg["run"]
+    out = C.OUTPUTS / cfg["run"]
     ck = out / "checkpoints"
     final = ck / f"{cfg['steps']:06d}" / "pretrained_model"
-    res_path = ROOT / "results" / f"train_{cfg['run']}.json"
+    res_path = C.RESULTS / f"train_{cfg['run']}.json"
+    dataset = cfg.get("dataset", DS_NAME)
+    batch_size = cfg.get("batch_size", 8)
     if final.exists():
         log(f"[{cfg['run']}] final checkpoint exists, skip")
         return True
@@ -112,10 +133,16 @@ def train(cfg):
         cmd = [*TRAIN, f"--config_path={ck / 'last' / 'pretrained_model' / 'train_config.json'}", "--resume=true"]
         mode = "resume"
     else:
-        cmd = [*TRAIN, *cfg["args"], *COMMON, f"--steps={cfg['steps']}", f"--save_freq={cfg['save_freq']}",
+        policy_args = list(cfg["args"])
+        if "hub" in cfg:
+            option, repository = cfg["hub"]
+            policy_args.append(f"{option}={hf_snapshot(repository)}")
+        cmd = [*TRAIN, *policy_args, *COMMON, f"--dataset.repo_id=local/{dataset}",
+               f"--dataset.root={C.DATASETS / dataset}", f"--batch_size={batch_size}",
+               f"--steps={cfg['steps']}", f"--save_freq={cfg['save_freq']}",
                f"--output_dir={out}", f"--job_name={cfg['run']}"]
         mode = "fresh"
-    tlog = ROOT / "logs" / f"train_{cfg['run']}{'_resume' if mode == 'resume' else ''}.log"
+    tlog = C.LOGS / f"train_{cfg['run']}{'_resume' if mode == 'resume' else ''}.log"
     log(f"[{cfg['run']}] {mode}: {' '.join(map(str, cmd))}  (output -> {tlog.name})")
     t0 = time.time()
     with open(tlog, "w", encoding="utf-8", errors="replace") as f:
@@ -133,14 +160,14 @@ def train(cfg):
     log(f"[{cfg['run']}] exit code {rc} after {wall / 3600:.2f} h")
     steps, losses, mem = parse_train_log(tlog)
     res = {"generated_by": "scripts/train_pipeline.py", "run": cfg["run"], "model": cfg["model"], "init": cfg["init"],
-           "dataset": f"datasets/lerobot/{DS_NAME}", "steps": cfg["steps"], "batch_size": 8, "mode": mode,
+           "dataset": C.rel(C.DATASETS / dataset), "steps": cfg["steps"], "batch_size": batch_size, "mode": mode,
            "exit_code": rc, "finished": final.exists(), "wall_hours": round(wall / 3600, 3),
            "steps_per_s": round(cfg["steps"] / wall, 2) if mode == "fresh" else None,
            "peak_mem_gb_logged": max(mem) if mem else None, "last_logged_step": steps[-1] if steps else None,
            "final_loss_mean_last5_logs": round(sum(losses[-5:]) / len(losses[-5:]), 4) if losses else None,
            "loss_first_log": losses[0] if losses else None,
            "checkpoints": sorted(p.name for p in ck.iterdir() if p.name != "last") if ck.exists() else [],
-           "command": " ".join(map(str, cmd)), "log": f"logs/{tlog.name}"}
+           "command": " ".join(map(str, cmd)), "log": C.rel(tlog)}
     res_path.parent.mkdir(parents=True, exist_ok=True)
     res_path.write_text(json.dumps(res, indent=1), encoding="utf-8")
     log(f"[{cfg['run']}] -> {res_path.name}: {res}")
@@ -152,19 +179,26 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", nargs="*", help="train only these runs (skips waiting for the data pipeline)")
     ap.add_argument("--steps", type=int, help="override steps/save_freq (smoke test; results tagged _smoke)")
+    ap.add_argument("--batch-size", type=int, help="batch override for selected runs")
     a = ap.parse_args()
+    if a.batch_size is not None and (not a.runs or a.batch_size <= 0):
+        ap.error("--batch-size requires --runs and a positive value")
     if a.runs:
-        todo = [dict(c) for c in RUNS if c["run"] in a.runs]
+        todo = [dict(c) for c in [*RUNS, ORCA_RUN, SHOP_RUN, SHOP_HEAD_RUN] if c["run"] in a.runs]
         assert len(todo) == len(a.runs), f"unknown run in {a.runs}"
         for c in todo:
+            if a.batch_size:
+                c["batch_size"] = a.batch_size
             if a.steps:
                 c.update(run=c["run"] + "_smoke", steps=a.steps, save_freq=a.steps)
         log(f"train pipeline start (runs {[c['run'] for c in todo]})")
+        failed = False
         for cfg in todo:
             if not train(cfg):
+                failed = True
                 log(f"[{cfg['run']}] FAILED - continuing with the next model")
         log("train pipeline finished")
-        return
+        return int(failed)
     log("train pipeline start; waiting for the data pipeline")
     if not wait_for_data():
         log("data pipeline did not finish cleanly - no training started")
@@ -180,4 +214,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

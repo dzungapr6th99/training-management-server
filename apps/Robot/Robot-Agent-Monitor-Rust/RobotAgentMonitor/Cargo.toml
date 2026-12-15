@@ -1,0 +1,34 @@
+[package]
+name = "robot-agent"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+axum = { version = "0.8.9", features = ["ws", "multipart"] }
+robot-common-lib = { path = "../Entities/CommonLib" }
+robot-crud-business = { path = "../Business/CRUDBusiness" }
+robot-inference = { path = "../Infrastructure/Inference" }
+robot-data-access = { path = "../Infrastructure/DataAccess" }
+robot-ros-bridge = { path = "../Infrastructure/RosBridge" }
+tokio = { version = "1.54.1", features = ["macros", "rt-multi-thread", "net", "signal", "time", "sync"] }
+anyhow = "1"
+serde_json = "1"
+robot-db-objects = { path = "../Entities/DbObjects" }
+serde = { version = "1", features = ["derive"] }
+uuid = { version = "1", features = ["v4", "serde"] }
+webrtc = "0.14"
+openh264 = "0.9"
+url = "2"
+tower-http = { version = "0.6", features = ["cors"] }
+robot-api-object = { path = "../Entities/ApiObject" }
+zip = { version = "9.9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+
+[features]
+default = []
+onnx = ["robot-inference/onnx"]
+onnx-tensorrt-plugin = ["onnx", "robot-inference/onnx-tensorrt-plugin"]
+ros2 = ["robot-ros-bridge/ros2", "robot-crud-business/ros2"]
+
+[[example]]
+name = "ros_receive_probe"
+required-features = ["ros2"]

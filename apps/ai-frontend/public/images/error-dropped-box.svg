@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="180" viewBox="0 0 240 180" fill="none">
+  <!-- Nền/đế mặt đất -->
+  <ellipse cx="146" cy="154" rx="44" ry="6" fill="#e2e8f0"/>
+
+  <!-- Đế và cánh tay robot (phẳng, 2 màu trắng & xám) -->
+  <path d="M40 152h36v-10c0-3.3-2.7-6-6-6H46c-3.3 0-6 2.7-6 6v10z" fill="#cbd5e1" stroke="#64748b" stroke-width="2.2" stroke-linejoin="round"/>
+  <!-- Đoạn cánh tay dưới -->
+  <path d="M52 136L46 86l16-4 6 54H52z" fill="#ffffff" stroke="#64748b" stroke-width="2.2" stroke-linejoin="round"/>
+  <!-- Khớp vai -->
+  <circle cx="54" cy="84" r="10" fill="#e2e8f0" stroke="#64748b" stroke-width="2.2"/>
+  <circle cx="54" cy="84" r="3.5" fill="#64748b"/>
+
+  <!-- Đoạn cánh tay trên vươn ngang -->
+  <path d="M62 76l58-24 6 14-58 24-6-14z" fill="#ffffff" stroke="#64748b" stroke-width="2.2" stroke-linejoin="round"/>
+  <!-- Khớp cổ tay -->
+  <circle cx="123" cy="59" r="8.5" fill="#e2e8f0" stroke="#64748b" stroke-width="2.2"/>
+  <circle cx="123" cy="59" r="3" fill="#64748b"/>
+
+  <!-- Kẹp robot đang mở (vừa tuột hộp) -->
+  <path d="M131 55l12-6 8 7-3 4-7-5-7 4" fill="#cbd5e1" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M128 66l11 9 9-4-1-5-7 3-8-7" fill="#cbd5e1" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Nét đứt chỉ hướng rơi -->
+  <line x1="138" y1="84" x2="138" y2="100" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 4"/>
+  <line x1="154" y1="80" x2="154" y2="96" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 4"/>
+
+  <!-- Hộp bị rơi nghiêng trên mặt đất -->
+  <g transform="translate(146 128) rotate(14)">
+    <rect x="-20" y="-17" width="40" height="34" rx="4" fill="#ffffff" stroke="#64748b" stroke-width="2.2" stroke-linejoin="round"/>
+    <!-- Nắp hộp & đường gấp phẳng -->
+    <path d="M-20 -7h40" stroke="#94a3b8" stroke-width="2"/>
+    <path d="M-5 -17v10h10v-10" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.8" stroke-linejoin="round"/>
+  </g>
+</svg>

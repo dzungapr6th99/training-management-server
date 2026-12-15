@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="560" viewBox="0 0 48 560" fill="none">
+  <defs>
+    <linearGradient id="simToRealV" x1="24" y1="24" x2="24" y2="510" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4a7fd6"/>
+      <stop offset="25%" stop-color="#3c9bc6"/>
+      <stop offset="50%" stop-color="#4cab97"/>
+      <stop offset="75%" stop-color="#97a85a"/>
+      <stop offset="100%" stop-color="#c9862f"/>
+    </linearGradient>
+  </defs>
+  <!-- Vertical connector line -->
+  <line x1="24" y1="24" x2="24" y2="508" stroke="url(#simToRealV)" stroke-width="3" stroke-linecap="round"/>
+  <!-- 5 step nodes -->
+  <circle cx="24" cy="24" r="6" fill="#4a7fd6"/>
+  <circle cx="24" cy="145" r="6" fill="#3c9bc6"/>
+  <circle cx="24" cy="266" r="6" fill="#4cab97"/>
+  <circle cx="24" cy="387" r="6" fill="#97a85a"/>
+  <circle cx="24" cy="508" r="6" fill="#c9862f"/>
+  <!-- Padlock gate before real robot -->
+  <rect x="10" y="522" width="28" height="28" rx="8" fill="#fef3c7" stroke="#c9862f" stroke-width="1.8"/>
+  <rect x="18" y="534" width="12" height="9" rx="2" stroke="#c9862f" stroke-width="1.6"/>
+  <path d="M21 534v-3a3 3 0 0 1 6 0v3" stroke="#c9862f" stroke-width="1.6" stroke-linecap="round"/>
+</svg>

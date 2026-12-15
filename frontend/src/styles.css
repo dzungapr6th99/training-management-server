@@ -70,9 +70,24 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
 .btn.sm { padding: 3px 9px; font-size: 12.5px; }
 .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 14px; }
-select, input { font: inherit; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+select, input, textarea { font: inherit; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
 .note { border-left: 3px solid var(--warn); background: var(--warn-soft); padding: 8px 12px; border-radius: 6px; margin: 10px 0; }
 .note.ok { border-color: var(--ok); background: var(--ok-soft); }
+.note.bad { border-color: var(--bad); background: var(--bad-soft); }
+.note.info { border-color: var(--accent); background: var(--accent-soft); }
+.mode-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.mode-pill { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 8px; padding: 6px 11px; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.mode-pill:hover { border-color: var(--accent); }
+.mode-pill.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.mod-bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; align-items: center; }
+.mod-pill { border: 1px solid var(--line); background: var(--grey-soft); color: var(--muted); border-radius: 999px; padding: 4px 10px; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+.mod-pill.on { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+.mod-pill:hover { filter: brightness(0.96); }
+.param-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 10px; margin: 10px 0; }
+.param-card { display: flex; flex-direction: column; gap: 4px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+.param-card label { font-size: 12px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.param-card input, .param-card select { width: 100%; padding: 5px 8px; font-size: 13px; }
+.param-hint { font-size: 11px; color: var(--muted); line-height: 1.35; }
 .err { color: var(--bad); }
 .empty { padding: 30px; text-align: center; color: var(--muted); }
 .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); margin: 6px 0 0; }

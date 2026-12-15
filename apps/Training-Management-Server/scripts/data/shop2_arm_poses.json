@@ -1,0 +1,120 @@
+{
+  "_meta": {
+    "units": "radians",
+    "note": "Revolute joint values are stored in radians. USD natively uses degrees."
+  },
+  "poses": {
+    "pose_1": {
+      "joints": {
+        "/World/robot/Physics/left_yellowarm_joint1": -0.6021385919380436,
+        "/World/robot/Physics/left_yellowarm_joint2": -0.20943951023931956,
+        "/World/robot/Physics/left_yellowarm_joint3": 1.5009831567151235,
+        "/World/robot/Physics/left_yellowarm_joint4": -2.0856684561332237,
+        "/World/robot/Physics/left_yellowarm_joint5": -1.413716694115407
+      },
+      "joint_fixed": {
+        "/World/robot/Physics/left_yellowarm_joint1": false,
+        "/World/robot/Physics/left_yellowarm_joint2": false,
+        "/World/robot/Physics/left_yellowarm_joint3": false,
+        "/World/robot/Physics/left_yellowarm_joint4": false,
+        "/World/robot/Physics/left_yellowarm_joint5": false
+      },
+      "start_link": "/World/robot/Geometry/dual_base/left_yellowarm_link0",
+      "end_link": "/World/robot/Geometry/dual_base/left_yellowarm_link0/left_yellowarm_link1/left_yellowarm_link2/left_yellowarm_link3/left_yellowarm_link4/left_yellowarm_link5",
+      "target_position": [
+        0.06402788556428282,
+        0.5070975106803737,
+        1.3200034775205065
+      ],
+      "target_orientation": [
+        0.40284691494103164,
+        -0.39425299205303554,
+        0.5498677328239343,
+        0.6163800919714983
+      ],
+      "valid": true
+    },
+    "pose_2": {
+      "joints": {
+        "/World/robot/Physics/left_yellowarm_joint1": -0.23561944901923448,
+        "/World/robot/Physics/left_yellowarm_joint2": 0.17453292519943295,
+        "/World/robot/Physics/left_yellowarm_joint3": 2.548180707911721,
+        "/World/robot/Physics/left_yellowarm_joint4": -2.1205750411731104,
+        "/World/robot/Physics/left_yellowarm_joint5": -2.007128639793479
+      },
+      "joint_fixed": {
+        "/World/robot/Physics/left_yellowarm_joint1": false,
+        "/World/robot/Physics/left_yellowarm_joint2": false,
+        "/World/robot/Physics/left_yellowarm_joint3": false,
+        "/World/robot/Physics/left_yellowarm_joint4": false,
+        "/World/robot/Physics/left_yellowarm_joint5": false
+      },
+      "start_link": "/World/robot/Geometry/dual_base/left_yellowarm_link0",
+      "end_link": "/World/robot/Geometry/dual_base/left_yellowarm_link0/left_yellowarm_link1/left_yellowarm_link2/left_yellowarm_link3/left_yellowarm_link4/left_yellowarm_link5",
+      "target_position": null,
+      "target_orientation": null,
+      "valid": true
+    },
+    "pose_3": {
+      "joints": {
+        "/World/robot/Physics/left_yellowarm_joint1": 0.016397770468133708,
+        "/World/robot/Physics/left_yellowarm_joint2": 0.8793399724275028,
+        "/World/robot/Physics/left_yellowarm_joint3": 1.5553015229405975,
+        "/World/robot/Physics/left_yellowarm_joint4": -1.2764138288489002,
+        "/World/robot/Physics/left_yellowarm_joint5": -1.5708037836459487
+      },
+      "joint_fixed": {
+        "/World/robot/Physics/left_yellowarm_joint1": false,
+        "/World/robot/Physics/left_yellowarm_joint2": false,
+        "/World/robot/Physics/left_yellowarm_joint3": false,
+        "/World/robot/Physics/left_yellowarm_joint4": false,
+        "/World/robot/Physics/left_yellowarm_joint5": false
+      },
+      "start_link": "/World/robot/Geometry/dual_base/left_yellowarm_link0",
+      "end_link": "/World/robot/Geometry/dual_base/left_yellowarm_link0/left_yellowarm_link1/left_yellowarm_link2/left_yellowarm_link3/left_yellowarm_link4/left_yellowarm_link5",
+      "target_position": null,
+      "target_orientation": null,
+      "valid": true
+    },
+    "pose_4": {
+      "joints": {
+        "/World/robot/Physics/left_yellowarm_joint1": -3.4053611485479373e-06,
+        "/World/robot/Physics/left_yellowarm_joint2": -0.00012160912900041394,
+        "/World/robot/Physics/left_yellowarm_joint3": -3.16643883933189e-08,
+        "/World/robot/Physics/left_yellowarm_joint4": -0.09599310885968812,
+        "/World/robot/Physics/left_yellowarm_joint5": -2.0543789064608707e-06,
+        "/World/robot/Physics/left_wrist": -0.3665191429188092,
+        "/World/robot/Physics/left_thumb_mcp": -0.7068583470577035,
+        "/World/robot/Physics/left_thumb_abd": 0.004315435384411861,
+        "/World/robot/Physics/left_thumb_pip": 0.002121929384463389,
+        "/World/robot/Physics/left_thumb_dip": 1.2217304763960306
+      },
+      "joint_fixed": {
+        "/World/robot/Physics/left_yellowarm_joint1": false,
+        "/World/robot/Physics/left_yellowarm_joint2": false,
+        "/World/robot/Physics/left_yellowarm_joint3": false,
+        "/World/robot/Physics/left_yellowarm_joint4": false,
+        "/World/robot/Physics/left_yellowarm_joint5": false,
+        "/World/robot/Physics/left_wrist": false,
+        "/World/robot/Physics/left_thumb_mcp": false,
+        "/World/robot/Physics/left_thumb_abd": false,
+        "/World/robot/Physics/left_thumb_pip": false,
+        "/World/robot/Physics/left_thumb_dip": false
+      },
+      "start_link": "/World/robot/Geometry/dual_base/left_yellowarm_link0",
+      "end_link": "/World/robot/Geometry/dual_base/left_yellowarm_link0/left_yellowarm_link1/left_yellowarm_link2/left_yellowarm_link3/left_yellowarm_link4/left_yellowarm_link5/left_tower/left_wrist_jointbody/left_palm/left_thumb_mcp_jointbody/left_thumb_mp/left_thumb_abd_jointbody/left_thumb_pp/left_thumb_pip_jointbody/left_thumb_ip/left_thumb_dip_jointbody/left_thumb_dp",
+      "target_position": [
+        0.11593282627644869,
+        1.128910243875913,
+        0.5404431547389175
+      ],
+      "target_orientation": [
+        0.8401639661844507,
+        0.19621691692235158,
+        -0.3888026129177225,
+        -0.32319647217606784
+      ],
+      "valid": true
+    }
+  }
+}

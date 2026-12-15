@@ -1,0 +1,21 @@
+{
+  "scope": "Read-only app inventory across tasks and robots. Unevaluated means no recorded Dev/sim evaluation evidence. Active, partial and unavailable evidence remain visible separately.",
+  "page_size": 10,
+  "cases": [
+    {"id":"status-01","question":"Có các job nào trong app?","select":["jobs"],"fixture":"normal","must":["7 job","#80","#74"],"must_not":["Bạn muốn xem checkpoint nào"]},
+    {"id":"status-02","question":"Hiện có gì đang chạy hoặc chờ?","select":["active_jobs"],"fixture":"normal","must":["2 job","#80","#79"],"must_not":["#74","#77"]},
+    {"id":"status-03","question":"Có các model đã train nào?","select":["trained_models"],"fixture":"normal","must":["4 checkpoint","3 run","run-a/002000","run-b/001000"],"must_not":["uploaded/001000","archived/001000","hidden/001000"]},
+    {"id":"status-04","question":"Model nào chưa eval?","select":["unevaluated_models"],"fixture":"normal","must":["2 checkpoint chưa có kết quả","run-a/001000","uploaded/001000","1 đang chạy hoặc chờ","1 có kết quả một phần"],"must_not":["archived/001000","hidden/001000"]},
+    {"id":"status-05","question":"Cho tôi tổng quan trạng thái toàn app","select":["overview"],"fixture":"normal","must":["7 job","4 checkpoint","2 checkpoint chưa có kết quả"],"must_not":["Bạn muốn xem checkpoint nào"]},
+    {"id":"status-06","question":"Liệt kê các job đã hoàn thành","select":["completed_jobs"],"fixture":"normal","must":["3 job","#74","#73","#72"],"must_not":["#80","#77"]},
+    {"id":"status-07","question":"Có job nào thất bại không?","select":["failed_jobs"],"fixture":"normal","must":["0 job thất bại"],"must_not":["#78"]},
+    {"id":"status-08","question":"Các model nào chưa eval của robot franka_fr3?","select":["unevaluated_models"],"fixture":"normal","must":["franka_fr3","2 checkpoint chưa có kết quả"],"must_not":["run-c/001000"]},
+    {"id":"status-09","question":"Có các model đã train nào thuộc task dual_orca_pick?","select":["trained_models"],"fixture":"normal","must":["dual_orca_pick","1 checkpoint","run-c/001000"],"must_not":["run-a/002000"]},
+    {"id":"status-10","question":"Có các job nào?","select":["jobs"],"fixture":"no_jobs","must":["0 job"],"must_not":["#80"]},
+    {"id":"status-11","question":"Có model đã train nào?","select":["trained_models"],"fixture":"no_models","must":["0 checkpoint"],"must_not":["run-a/002000"]},
+    {"id":"status-12","question":"Model nào chưa eval?","select":["unevaluated_models"],"fixture":"unavailable_evidence","must":["Chưa xác định","5 checkpoint"],"must_not":["5 checkpoint chưa có kết quả"]},
+    {"id":"status-13","question":"Model nào chưa eval trên robot unknown_arm?","select":["unevaluated_models"],"fixture":"normal","action":"clarify","must":["unknown_arm","Không tìm thấy robot"],"must_not":["2 checkpoint chưa có kết quả"]},
+    {"id":"status-14","question":"Liệt kê các model đã train trang 2","select":["trained_models"],"fixture":"many_models","must":["25 checkpoint","Trang 2/3","extra/000011","extra/000020"],"must_not":["extra/000001","extra/000021"]},
+    {"id":"status-15","question":"Liệt kê job đang chạy hoặc chờ cùng các model đã train","select":["active_jobs","trained_models"],"fixture":"normal","must":["2 job","4 checkpoint"],"must_not":["#74"]}
+  ]
+}

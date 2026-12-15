@@ -1,0 +1,13 @@
+[Unit]
+Description=Robot Agent Monitor frontend
+After=robot-agent-monitor-backend.service
+
+[Service]
+Type=simple
+WorkingDirectory=%h/robot-agent-monitor
+ExecStart=/usr/bin/bash %h/robot-agent-monitor/start-frontend.sh
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target

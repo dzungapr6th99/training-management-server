@@ -1,0 +1,41 @@
+# docker compose up -d --build      start (or resume) generation
+# docker compose logs -f gen        watch
+# docker compose down               stop; "up -d" again resumes from the saved episodes
+# Settings: the .env file next to this one.
+name: twinbelt-gen
+services:
+  init:                                  # the sim runs as uid 1234: let it write the output folder
+    image: twinbelt-gen:latest
+    build: .
+    user: "0:0"
+    entrypoint: ["chown", "1234:1234", "/out"]
+    volumes: ["${OUT_DIR:-./out}:/out"]
+  gen:
+    image: twinbelt-gen:latest
+    build: .
+    depends_on:
+      init: { condition: service_completed_successfully }
+    init: true
+    network_mode: host
+    shm_size: 4gb
+    stop_grace_period: 10s
+    environment:
+      PER_ITEM: ${PER_ITEM:-40}
+      WORKERS: ${WORKERS:-2}
+      TARGETS: ${TARGETS:-coca_cola pepsi lime_soda milk_carton snack_box yakult brown_coffee}
+      MAX_VRAM: ${MAX_VRAM:-auto}
+      MACHINE: ${MACHINE:-1}
+      MACHINES: ${MACHINES:-4}
+    volumes:
+      - ${OUT_DIR:-./out}:/out
+      - cache:/isaac-sim/.cache          # shaders: the second start is much faster
+      - compute:/isaac-sim/.nv/ComputeCache
+      - ovdata:/isaac-sim/.local/share/ov/data
+    deploy:
+      resources:
+        reservations:
+          devices: [{ driver: nvidia, count: 1, capabilities: [gpu] }]
+volumes:
+  cache:
+  compute:
+  ovdata:

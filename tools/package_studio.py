@@ -9,7 +9,6 @@ robot description files. Training jobs need the training environment (env\\pytho
 app is a viewer. Use --full-dataset NAME to also ship one dataset completely (videos + parquet) so episodes can be played.
 """
 import argparse
-import fnmatch
 import json
 import os
 import shutil
@@ -20,7 +19,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]          # training-management-server/
 sys.path.insert(0, str(ROOT / "backend"))
-from app import config as SC                        # noqa: E402  (studio settings: .env / STUDIO_DESIGN_DIR)
+from app import config as SC  # noqa: E402  (studio settings: .env / STUDIO_DESIGN_DIR)
+
 DESIGN = SC.DESIGN
 VERSION = "0.2.0"
 MAX_ASSET_BYTES = 8 * 1024 * 1024                   # robot URDF/USD files larger than this are skipped
@@ -83,7 +83,8 @@ def main():
         src = sqlite3.connect(ROOT / "backend" / "data" / "studio.db")           # consistent copy even while the app is running
         dst = sqlite3.connect(pkg_root / "backend" / "data" / "studio.db")
         src.backup(dst)
-        src.close(); dst.close()
+        src.close()
+        dst.close()
         stats["files"] += 1
 
     # 2) results (eval + train summaries, tables)

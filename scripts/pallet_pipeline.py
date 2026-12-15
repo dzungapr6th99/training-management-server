@@ -21,17 +21,21 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-RAW = ROOT / "datasets" / "raw"
-LR = ROOT / "datasets" / "lerobot"
 LOG = ROOT / "logs" / "pallet_pipeline.log"
 PY = ROOT / "env" / "python.exe"
-from mhh_paths import ISAAC_PY as _ISAAC_PY
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))  # app.config: paths from .env
+from app.config import DATASETS as LR  # noqa: E402
+from app.config import HF_DATASETS_CACHE as _HFDS  # noqa: E402
+from app.config import HF_HOME as _HF  # noqa: E402
+from app.config import ISAAC_SIM_PYTHON as _ISAAC_PY  # noqa: E402
+from app.config import RAW  # noqa: E402
+
 ISAAC_PY = str(_ISAAC_PY)
 SIM = ROOT / "scripts" / "humanoid_pallet_sim.py"
 STALE_SEC = 20 * 60  # an expert log unchanged this long = hung worker (one try takes ~1 min)
 MAX_RESTARTS = 5
-ENV = {**os.environ, "HF_HOME": str(ROOT / "models" / "hf_home"), "HF_HUB_OFFLINE": "1",
-       "HF_DATASETS_CACHE": str(Path(ROOT.anchor) / "hfds")}
+ENV = {**os.environ, "HF_HOME": str(_HF), "HF_HUB_OFFLINE": "1",
+       "HF_DATASETS_CACHE": str(_HFDS)}
 
 # (name, level, episodes, dart noise, seed base)
 WORKERS = {

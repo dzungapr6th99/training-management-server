@@ -1,0 +1,42 @@
+{
+  "_comment": [
+    "Franka FR3 + Franka Hand of the shelf-picking task (shelf_local_sim.py). JSON content, read by scripts/embodiment.py.",
+    "Joint names and order are the dataset's / sim's (observation.state, action): fr3_joint1..7 + gripper_width (m).",
+    "The URDF is the Panda description (same kinematics as FR3): fr3_jointN takes panda_jointN through joint_aliases,",
+    "then limits.explicit sets the FR3 values. Position limits: what Isaac's FrankaFR3/fr3.usd gives the sim",
+    "(printed as 'FR3 arm limits' in every shelf_local_sim log, 05/12). Velocity: FR3 datasheet; the expert's actions in",
+    "shelf_local_pool2000 peak at 2.33 rad/s (j3), so these limits do not slow the policy down on the robot-agent.",
+    "gripper_width: the action is a width target 0..0.08 m that the expert steps (0.08 -> 0 in one 33 ms step, 2.4 m/s);",
+    "3.0 m/s keeps the robot-agent's motion shaping from ramping it. The real hand's speed is limited by its driver."
+  ],
+  "id": "franka_fr3_gripper_isaac",
+  "version": 1,
+  "urdf": "franka_fr3.urdf",
+  "usd": null,
+  "joint_groups": {
+    "arm": ["fr3_joint1", "fr3_joint2", "fr3_joint3", "fr3_joint4", "fr3_joint5", "fr3_joint6", "fr3_joint7"],
+    "gripper": ["gripper_width"]
+  },
+  "action_spaces": {"joint_full": {"groups": ["arm", "gripper"]}},
+  "cameras": {"front": "scene camera above the shelf", "wrist": "camera on the hand"},
+  "control_hz": 30,
+  "joint_aliases": {
+    "fr3_joint1": "panda_joint1", "fr3_joint2": "panda_joint2", "fr3_joint3": "panda_joint3",
+    "fr3_joint4": "panda_joint4", "fr3_joint5": "panda_joint5", "fr3_joint6": "panda_joint6",
+    "fr3_joint7": "panda_joint7"
+  },
+  "limits": {
+    "from_urdf": true,
+    "vel_scale": 1.0,
+    "explicit": {
+      "fr3_joint1": {"lower": -2.744, "upper": 2.744, "velocity": 2.62},
+      "fr3_joint2": {"lower": -1.784, "upper": 1.784, "velocity": 2.62},
+      "fr3_joint3": {"lower": -2.901, "upper": 2.901, "velocity": 2.62},
+      "fr3_joint4": {"lower": -3.042, "upper": -0.152, "velocity": 2.62},
+      "fr3_joint5": {"lower": -2.806, "upper": 2.806, "velocity": 5.26},
+      "fr3_joint6": {"lower": 0.544, "upper": 4.517, "velocity": 4.18},
+      "fr3_joint7": {"lower": -3.016, "upper": 3.016, "velocity": 5.26},
+      "gripper_width": {"lower": 0.0, "upper": 0.08, "velocity": 3.0, "effort": 0.0}
+    }
+  }
+}

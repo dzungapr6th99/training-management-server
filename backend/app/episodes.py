@@ -4,7 +4,6 @@ Read-only."""
 import re
 import threading
 from functools import lru_cache
-from pathlib import Path
 
 import pyarrow.compute as pc
 import pyarrow.parquet as pq

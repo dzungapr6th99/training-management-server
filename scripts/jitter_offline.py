@@ -30,12 +30,11 @@ import numpy as np
 import torch
 
 sys.path.insert(0, str(Path(__file__).parent))
-from action_smoother import ActionSmoother, savgol  # noqa: E402
 import humanoid_pallet_plan as HP  # noqa: E402
-from policy_server import load  # noqa: E402
-
+from action_smoother import ActionSmoother, savgol  # noqa: E402
 from lerobot.datasets.lerobot_dataset import LeRobotDataset  # noqa: E402
 from lerobot.policies.rtc.configuration_rtc import RTCConfig  # noqa: E402
+from policy_server import load  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 JI = list(range(7)) + list(range(8, 15))

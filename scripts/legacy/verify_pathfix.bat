@@ -9,10 +9,10 @@ set HF_HUB_OFFLINE=1
 > "%OUT%" echo === verify_pathfix %DATE% %TIME% ROOT=%ROOT%
 >> "%OUT%" echo --- 1 fix_last_junctions
 call "%~dp0..\fix_last_junctions.bat" >> "%OUT%" 2>&1
->> "%OUT%" echo --- 2 mhh_paths
-"%ROOT%\env\python.exe" "%~dp0..\mhh_paths.py" >> "%OUT%" 2>&1
+>> "%OUT%" echo --- 2 paths (backend\app\config.py, from .env)
+"%ROOT%\env\python.exe" -c "import sys; sys.path.insert(0, r'%ROOT%\backend'); from app import config; [print(k, v) for k, v in config.summary().items()]" >> "%OUT%" 2>&1
 >> "%OUT%" echo --- 3 imports (lerobot via relative .pth, train module, project modules)
-"%ROOT%\env\python.exe" -c "import sys; sys.path.insert(0, r'%ROOT%\scripts'); import lerobot, mhh_paths, wire, humanoid_kin; import lerobot.scripts.lerobot_train as t; print('lerobot from', lerobot.__file__); print('train main', t.main); print('URDF', humanoid_kin.URDF)" >> "%OUT%" 2>&1
+"%ROOT%\env\python.exe" -c "import sys; sys.path.insert(0, r'%ROOT%\scripts'); import lerobot, wire, humanoid_kin; import lerobot.scripts.lerobot_train as t; print('lerobot from', lerobot.__file__); print('train main', t.main); print('URDF', humanoid_kin.URDF)" >> "%OUT%" 2>&1
 >> "%OUT%" echo --- 4 policy_server --selftest
 "%ROOT%\env\python.exe" -u "%~dp0..\policy_server.py" --selftest >> "%OUT%" 2>&1
 >> "%OUT%" echo selftest exit code %ERRORLEVEL%

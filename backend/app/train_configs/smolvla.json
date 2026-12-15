@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "id": "smolvla",
+  "name": "SmolVLA (Native Hugging Face)",
+  "vendor": "Bản gốc Hugging Face (SmolVLA)",
+  "runner": "lerobot",
+  "description": "Bản gốc chính chủ của nhóm Hugging Face (~450M params: SmolVLM2 + Flow-Matching Action Expert). Nhẹ, chạy mượt trên 1 GPU 16 GB.",
+  "base_model": {
+    "policy_type": "smolvla",
+    "label": "SmolVLA base (theo state dim 8D/16D)",
+    "use_smolvla_base_map": true
+  },
+  "base_vram_gib": 6.5,
+  "architecture": [
+    {
+      "key": "vision",
+      "label": "Vision Encoder (SigLIP)",
+      "role": "vision",
+      "cli_true": "--policy.freeze_vision_encoder=false",
+      "cli_false": "--policy.freeze_vision_encoder=true",
+      "vram_gib": 3.5
+    },
+    {
+      "key": "vlm",
+      "label": "Reason / VLM Backbone (SmolVLM2)",
+      "role": "reason",
+      "cli_true": "--policy.train_expert_only=false",
+      "cli_false": "--policy.train_expert_only=true",
+      "vram_gib": 6.0
+    },
+    {
+      "key": "expert",
+      "label": "Act / Action Expert (Flow Matching)",
+      "role": "act",
+      "vram_gib": 2.0
+    }
+  ],
+  "modes": [
+    {
+      "id": "expert_only",
+      "name": "Action Expert Only (Khuyên dùng · 16 GB)",
+      "description": "Đóng băng Vision Encoder và VLM backbone, chỉ train Action Expert + projection. Nhanh, ít overfit, hợp GPU 16 GB.",
+      "recommended": true,
+      "modules": { "vision": false, "vlm": false, "expert": true },
+      "vram_est_gib": 8.5,
+      "defaults": {
+        "steps": 40000,
+        "smoke_steps": 500,
+        "batch_size": 8,
+        "lr": 0.0001,
+        "save_steps": 10000,
+        "chunk_size": 50,
+        "n_action_steps": 50,
+        "num_workers": 4
+      }
+    },
+    {
+      "id": "vision_expert",
+      "name": "Vision + Action Expert",
+      "description": "Mở khóa Vision Encoder cùng Action Expert khi góc camera hoặc ánh sáng sim khác nhiều so với dữ liệu pretrain.",
+      "recommended": false,
+      "modules": { "vision": true, "vlm": false, "expert": true },
+      "vram_est_gib": 12.0,
+      "defaults": {
+        "steps": 40000,
+        "smoke_steps": 500,
+        "batch_size": 8,
+        "lr": 0.0001,
+        "save_steps": 10000,
+        "chunk_size": 50,
+        "n_action_steps": 50,
+        "num_workers": 4
+      }
+    },
+    {
+      "id": "full",
+      "name": "Full Fine-tune (VLM + Expert)",
+      "description": "Mở khóa toàn bộ Vision + SmolVLM2 + Action Expert. Nên giảm batch size trên GPU 16 GB.",
+      "recommended": false,
+      "modules": { "vision": true, "vlm": true, "expert": true },
+      "vram_est_gib": 15.5,
+      "defaults": {
+        "steps": 40000,
+        "smoke_steps": 500,
+        "batch_size": 4,
+        "lr": 0.00005,
+        "save_steps": 10000,
+        "chunk_size": 50,
+        "n_action_steps": 50,
+        "num_workers": 4
+      }
+    },
+    {
+      "id": "custom",
+      "name": "Custom (Tự chọn module)",
+      "description": "Tự bật/tắt Vision Encoder và VLM Backbone.",
+      "recommended": false,
+      "modules": { "vision": false, "vlm": false, "expert": true },
+      "vram_est_gib": 8.5,
+      "defaults": {
+        "steps": 40000,
+        "smoke_steps": 500,
+        "batch_size": 8,
+        "lr": 0.0001,
+        "save_steps": 10000,
+        "chunk_size": 50,
+        "n_action_steps": 50,
+        "num_workers": 4
+      }
+    }
+  ],
+  "params": [
+    { "key": "steps", "label": "Steps", "type": "int", "tier": "basic", "min": 1, "max": 200000, "cli": "--steps={v}", "hint": "40k steps là mốc chuẩn cho pallet/pick." },
+    { "key": "batch_size", "label": "Batch size", "type": "int", "tier": "basic", "min": 1, "max": 64, "cli": "--batch_size={v}", "hint": "8 cho Expert-only, 4 cho Full trên 16 GB." },
+    { "key": "lr", "label": "Learning rate", "type": "float", "tier": "basic", "min": 0.000001, "max": 0.01, "step": 0.00001, "cli": "--policy.optimizer_lr={v}", "hint": "1e-4 mặc định, hạ 5e-5 khi full fine-tune." },
+    { "key": "save_steps", "label": "Save freq", "type": "int", "tier": "basic", "min": 1, "max": 200000, "cli": "--save_freq={v}", "hint": "Chu kỳ lưu checkpoint." },
+    { "key": "chunk_size", "label": "Chunk size", "type": "int", "tier": "advanced", "min": 1, "max": 200, "cli": "--policy.chunk_size={v}", "hint": "Số bước action dự đoán mỗi lần suy luận." },
+    { "key": "n_action_steps", "label": "n_action_steps", "type": "int", "tier": "advanced", "min": 1, "max": 200, "cli": "--policy.n_action_steps={v}", "hint": "Số bước thực thi trước khi re-plan." },
+    { "key": "num_workers", "label": "Data workers", "type": "int", "tier": "advanced", "min": 0, "max": 16, "cli": "--num_workers={v}", "hint": "Số worker đọc video/parquet." }
+  ],
+  "extra_args": [],
+  "dataset_rules": {
+    "supported_state_dims": [8, 16]
+  }
+}

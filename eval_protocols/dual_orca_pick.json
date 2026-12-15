@@ -1,0 +1,162 @@
+{
+ "task_id": "dual_orca_pick",
+ "version": "1",
+ "sim": {
+  "script": "dual_orca_pick_sim.py",
+  "kind": "original",
+  "supports": [],
+  "perturb_arg": "",
+  "base_args": [],
+  "exec_steps": 10,
+  "episode_seconds": 8
+ },
+ "seeds": {
+  "test_first": 100000
+ },
+ "estimate": {
+  "episode_wall_s": 25,
+  "sim_start_s": 90,
+  "server_start_s": 60,
+  "measured": false
+ },
+ "factors": [
+  {
+   "name": "image_noise",
+   "group": "visual",
+   "common": true,
+   "where": "proxy",
+   "approximates": "nhiễu cảm biến camera",
+   "scale": "linear",
+   "sides": "one",
+   "min": 0.0,
+   "max": 0.08,
+   "nominal": 0.0,
+   "unit": "σ / 255",
+   "basis": "đề xuất 18/11: σ 0.08 làm ảnh nhiễu rõ nhưng vật vẫn nhận ra được; chờ đánh giá bằng ảnh chạy thử"
+  },
+  {
+   "name": "image_blur",
+   "group": "visual",
+   "common": true,
+   "where": "proxy",
+   "approximates": "mất nét / mờ chuyển động",
+   "scale": "linear",
+   "sides": "one",
+   "integer": true,
+   "min": 0.0,
+   "max": 4.0,
+   "nominal": 0.0,
+   "unit": "px (bán kính hộp, ảnh 256)",
+   "basis": "đề xuất: bán kính 4 px trên ảnh 256 px còn thấy hình dạng vật"
+  },
+  {
+   "name": "image_brightness",
+   "group": "visual",
+   "common": true,
+   "where": "proxy",
+   "approximates": "ánh sáng cảnh (2D)",
+   "scale": "log",
+   "sides": "two",
+   "min": 0.4,
+   "max": 2.5,
+   "nominal": 1.0,
+   "unit": "hệ số",
+   "basis": "đề xuất: 0.4–2.5 lần độ sáng ảnh, ngoài khoảng này ảnh gần đen / cháy sáng"
+  },
+  {
+   "name": "image_color_shift",
+   "group": "visual",
+   "common": true,
+   "where": "proxy",
+   "approximates": "nhiệt màu / cân bằng trắng",
+   "scale": "linear",
+   "sides": "one",
+   "min": 0.0,
+   "max": 0.3,
+   "nominal": 0.0,
+   "unit": "độ lệch hệ số kênh màu",
+   "basis": "đề xuất: lệch ±30% hệ số mỗi kênh, màu vật vẫn phân biệt được"
+  },
+  {
+   "name": "image_shift",
+   "group": "visual",
+   "common": true,
+   "where": "proxy",
+   "approximates": "lệch lắp camera (2D)",
+   "scale": "linear",
+   "sides": "one",
+   "min": 0.0,
+   "max": 16.0,
+   "nominal": 0.0,
+   "unit": "px (ảnh 256)",
+   "basis": "đề xuất: dịch ≤ 16 px giữ vùng làm việc trong khung"
+  },
+  {
+   "name": "obs_noise",
+   "group": "control",
+   "common": true,
+   "where": "proxy",
+   "approximates": "nhiễu encoder khớp",
+   "scale": "linear",
+   "sides": "one",
+   "min": 0.0,
+   "max": 0.04,
+   "nominal": 0.0,
+   "unit": "rad",
+   "basis": "tham khảo mujoco_rl (train 0–0.005, OOD 0.02–0.03), mở rộng tới 0.04"
+  },
+  {
+   "name": "action_noise",
+   "group": "control",
+   "common": true,
+   "where": "proxy",
+   "approximates": "sai số servo",
+   "scale": "linear",
+   "sides": "one",
+   "min": 0.0,
+   "max": 0.06,
+   "nominal": 0.0,
+   "unit": "rad",
+   "basis": "tham khảo mujoco_rl (train 0–0.01, OOD 0.03–0.045), mở rộng tới 0.06"
+  },
+  {
+   "name": "action_delay",
+   "group": "control",
+   "common": true,
+   "where": "proxy",
+   "approximates": "trễ điều khiển / mạng",
+   "scale": "linear",
+   "sides": "one",
+   "integer": true,
+   "min": 0.0,
+   "max": 4.0,
+   "nominal": 0.0,
+   "unit": "bước điều khiển (25 Hz)",
+   "basis": "tham khảo mujoco_rl (OOD 3–4 bước); 4 bước = 160 ms, gần giới hạn NFR7"
+  }
+ ],
+ "categorical_suites": [],
+ "language": {
+  "template": "^pick up the (?P<obj>.+)$",
+  "heldout": [
+   "grab the {obj}",
+   "lift the {obj} off the table",
+   "could you pick up the {obj}",
+   "the {obj} needs to be picked up"
+  ],
+  "vi": [
+   "nhặt {obj_vi} lên"
+  ],
+  "colors_vi": {
+   "red": "đỏ",
+   "green": "xanh lá",
+   "blue": "xanh dương",
+   "yellow": "vàng",
+   "orange": "cam",
+   "purple": "tím"
+  },
+  "nouns_vi": {
+   "cube": "khối lập phương"
+  }
+ }
+}

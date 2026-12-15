@@ -1,0 +1,87 @@
+name: Rust CI
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "apps/Robot/Robot-Agent-Monitor-Rust/**"
+      - ".github/workflows/rust-ci.yml"
+  push:
+    branches: [main]
+    paths:
+      - "apps/Robot/Robot-Agent-Monitor-Rust/**"
+      - ".github/workflows/rust-ci.yml"
+  merge_group:
+
+permissions:
+  contents: read
+
+jobs:
+  rust-ci:
+    name: Rust architecture
+    runs-on: [self-hosted, Linux, X64, cohort5] # runner tự host của trường (cohort 5)
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/Robot/Robot-Agent-Monitor-Rust
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      # Runner tự host của trường không cài sẵn Rust; bản Rust lấy từ rust-toolchain.toml của app.
+      - name: Install Rust toolchain
+        uses: actions-rust-lang/setup-rust-toolchain@ecabd13d1c56bd1345c230e542e9144811ad706f # v2.0.0
+        with:
+          rust-src-dir: apps/Robot/Robot-Agent-Monitor-Rust
+          cache: false # bước kiểm chỉ chạy `cargo metadata --no-deps`, không tải crate
+
+      # Python của hệ điều hành trên runner có thể thiếu gói venv; dùng bản do setup-python cài.
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+
+      - name: Check crate layout and dependencies
+        run: python3 .github/scripts/check_architecture.py
+
+      - name: Check struct traits in Business and Infrastructure
+        run: |
+          python3 -m venv "$RUNNER_TEMP/trait-check"
+          "$RUNNER_TEMP/trait-check/bin/python" -m pip install tree-sitter==0.25.2 tree-sitter-rust==0.24.2
+          "$RUNNER_TEMP/trait-check/bin/python" .github/scripts/check_traits.py
+
+  onnx-cpu:
+    name: ONNX CPU inference
+    runs-on: [self-hosted, Linux, X64, cohort5]
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: apps/Robot/Robot-Agent-Monitor-Rust
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions-rust-lang/setup-rust-toolchain@ecabd13d1c56bd1345c230e542e9144811ad706f
+        with:
+          rust-src-dir: apps/Robot/Robot-Agent-Monitor-Rust
+          cache: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.11"
+      - name: Exercise ONNX on CPU
+        run: |
+          test_root="$(mktemp -d "$RUNNER_TEMP/onnx-cpu.XXXXXXXX")"
+          python3 -m venv "$test_root/venv"
+          python="$test_root/venv/bin/python"
+          # ORT 1.22.x chạy đúng nhưng crash (SIGSEGV) lúc thoát tiến trình sau khi test đã đạt; 1.23+ thoát sạch.
+          # 1.24 là bản chạy trên Jetson (Orin, ROS Humble). Đo lại 21/11 trong WSL: 1.22.0 / 1.22.1 exit 139, 1.23.2 / 1.24.1 exit 0.
+          "$python" -m pip install onnx==1.18.0 onnxruntime==1.24.1 tokenizers==0.22.2
+          export ORT_PROVIDER=cpu
+          export ORT_DYLIB_PATH="$("$python" -c 'from pathlib import Path; import onnxruntime; print(next(Path(onnxruntime.__file__).parent.glob("capi/libonnxruntime.so.*")))')"
+          export ORT_TEST_MODELS_DIR="$test_root/models"
+          export ORT_TEST_MANIFEST="$ORT_TEST_MODELS_DIR/fixture/v1/manifest.json"
+          "$python" Infrastructure/Inference/tests/make_fixture.py "$ORT_TEST_MODELS_DIR"
+          "$python" Infrastructure/Inference/tests/make_groot_fixture.py "$ORT_TEST_MODELS_DIR"
+          # Bundle GR00T thật (GROOT_BUNDLE_DIR / GROOT_PARITY_DIR từ scripts/export_groot.py) chỉ có trên máy GPU.
+          cargo test --locked --workspace --features onnx -- --ignored --skip groot_real_bundle_matches_the_pytorch_reference

@@ -88,10 +88,10 @@ from isaacsim import SimulationApp  # noqa: E402
 
 simulation_app = SimulationApp({"headless": args.headless, "width": 1280, "height": 720})
 
+import isaacsim.core.experimental.utils.stage as stage_utils  # noqa: E402
 import numpy as np  # noqa: E402
 import omni.timeline  # noqa: E402
 import omni.usd  # noqa: E402
-import isaacsim.core.experimental.utils.stage as stage_utils  # noqa: E402
 from isaacsim.core.experimental.materials import OmniPbrMaterial, RigidBodyMaterial  # noqa: E402
 from isaacsim.core.experimental.objects import Cube, DistantLight, DomeLight, GroundPlane  # noqa: E402
 from isaacsim.core.experimental.prims import Articulation, GeomPrim, RigidPrim, XformPrim  # noqa: E402

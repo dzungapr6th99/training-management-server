@@ -13,8 +13,10 @@ Run with run_dual_probe.bat (Isaac python). Output: logs/dual_probe/report.json 
 import argparse
 import json
 import sys
+from pathlib import Path  # noqa: E402
 
-from mhh_paths import DUAL_URDF, DUAL_USD_DIR, ROOT, dual_import_usd
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))  # app.config: paths from .env
+from app.config import DUAL_URDF, DUAL_USD_DIR, ROOT, dual_import_usd  # noqa: E402
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--import", dest="do_import", action="store_true")
@@ -30,18 +32,17 @@ from isaacsim import SimulationApp  # noqa: E402
 
 app = SimulationApp({"headless": args.headless, "width": 1280, "height": 720})
 
+import dual_orca_rig as rig  # noqa: E402
+import isaacsim.core.experimental.utils.stage as stage_utils  # noqa: E402
 import numpy as np  # noqa: E402
 import omni.timeline  # noqa: E402
 import omni.usd  # noqa: E402
-import isaacsim.core.experimental.utils.stage as stage_utils  # noqa: E402
+from embodiment import Embodiment  # noqa: E402
 from isaacsim.core.experimental.objects import DistantLight, DomeLight, GroundPlane  # noqa: E402
 from isaacsim.core.experimental.prims import Articulation  # noqa: E402
 from isaacsim.core.simulation_manager import SimulationManager  # noqa: E402
 from isaacsim.sensors.experimental.rtx import CameraSensor, RtxCamera  # noqa: E402
 from pxr import Gf, UsdPhysics  # noqa: E402
-
-import dual_orca_rig as rig  # noqa: E402
-from embodiment import Embodiment  # noqa: E402
 
 E = Embodiment()
 NAMES = E.action_space("joint_full")

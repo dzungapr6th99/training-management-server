@@ -1,0 +1,187 @@
+name: Docker Build & Publish
+
+# Build-check Docker images trên PR (backend, web, runner-dev) và push lên GHCR (ghcr.io)
+# khi push vào main/dev, phát hành release, hoặc chạy tay qua workflow_dispatch.
+# Image runner-gpu (PyTorch CUDA + LeRobot) chỉ build khi push main, release hoặc bật tay.
+on:
+  push:
+    branches: [main, dev]
+    paths: &docker-paths
+      - "Dockerfile"
+      - "Dockerfile.runner"
+      - ".dockerignore"
+      - "docker-compose.yml"
+      - "requirements.txt"
+      - "src/**"
+      - "scripts/gpu_runner.py"
+      - "scripts/jetson_bench.py"
+      - "scripts/colab_worker.py"
+      - "prompts/**"
+      - "eval_protocols/**"
+      - "apps/ai-frontend/**"
+      - "apps/Training-Management-Server/backend/app/config.py"
+      - "apps/Training-Management-Server/backend/app/train_configs/**"
+      - "apps/Training-Management-Server/scripts/**"
+      - ".github/workflows/docker.yml"
+  pull_request:
+    branches: [main, dev]
+    paths: *docker-paths
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      build_gpu:
+        description: "Build image runner-gpu (PyTorch CUDA + LeRobot)"
+        type: boolean
+        default: true
+      push:
+        description: "Đẩy image lên GHCR (ghcr.io)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.event_name != 'release' }}
+
+env:
+  REGISTRY: ghcr.io
+
+jobs:
+  build-core:
+    name: Build ${{ matrix.name }}
+    runs-on: [self-hosted, Linux, X64, cohort5] # đồng bộ runner tự host với ci.yml / frontend-ci.yml
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: backend
+            file: Dockerfile
+            target: backend
+          - name: web
+            file: Dockerfile
+            target: web
+          - name: runner-dev
+            file: Dockerfile.runner
+            target: dev
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Verify Docker daemon
+        run: docker version
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Log in to GHCR
+        if: >-
+          github.event_name != 'pull_request' &&
+          (github.event_name != 'workflow_dispatch' || inputs.push)
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract image metadata
+        id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ${{ env.REGISTRY }}/${{ github.repository }}/${{ matrix.name }}
+          tags: |
+            type=ref,event=branch
+            type=ref,event=pr
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=sha,prefix=sha-
+            type=raw,value=latest,enable={{is_default_branch}}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+
+      - name: Build and push ${{ matrix.name }}
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: ${{ matrix.file }}
+          target: ${{ matrix.target }}
+          platforms: linux/amd64
+          push: ${{ github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || inputs.push) }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=${{ matrix.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.name }}
+          provenance: false
+
+  build-runner-gpu:
+    name: Build runner-gpu
+    if: >-
+      github.event_name == 'release' ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_dispatch' && inputs.build_gpu)
+    runs-on: [self-hosted, Linux, X64, cohort5]
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Verify Docker daemon
+        run: docker version
+
+      - name: Resolve lowercase image name
+        id: image
+        run: |
+          repo_lower="$(printf '%s' "${GITHUB_REPOSITORY}" | tr '[:upper:]' '[:lower:]')"
+          echo "name=${REGISTRY}/${repo_lower}/runner-gpu" >> "${GITHUB_OUTPUT}"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Log in to GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract image metadata
+        id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ${{ steps.image.outputs.name }}
+          tags: |
+            type=ref,event=branch
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=sha,prefix=sha-
+            type=raw,value=latest,enable={{is_default_branch}}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+
+      - name: Build and push runner-gpu
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: Dockerfile.runner
+          target: train
+          platforms: linux/amd64
+          push: ${{ github.event_name != 'workflow_dispatch' || inputs.push }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          # Dùng registry cache trên GHCR thay cho type=gha vì image PyTorch CUDA ~5 GB dễ chạm giới hạn 10 GB của GHA cache.
+          cache-from: type=registry,ref=${{ steps.image.outputs.name }}:buildcache
+          cache-to: ${{ (github.event_name != 'workflow_dispatch' || inputs.push) && format('type=registry,ref={0}:buildcache,mode=max', steps.image.outputs.name) || '' }}
+          provenance: false

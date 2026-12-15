@@ -36,18 +36,24 @@ export function Load({ state, children }) {
   return children(state.data)
 }
 
-export function Table({ cols, rows, empty = 'Không có dữ liệu', onRow }) {
+export function Table({ cols, rows, empty = 'Không có dữ liệu', onRow, renderDetail }) {
   if (!rows.length) return <div className="panel empty">{empty}</div>
   return (
     <div className="tablewrap">
       <table>
         <thead><tr>{cols.map((c) => <th key={c.h} className={c.n ? 'n' : ''}>{c.h}</th>)}</tr></thead>
         <tbody>
-          {rows.map((r, i) => (
-            <tr key={r.id ?? r.tag ?? i} onClick={onRow ? () => onRow(r) : undefined} style={onRow ? { cursor: 'pointer' } : undefined}>
-              {cols.map((c) => <td key={c.h} className={c.n ? 'n' : ''}>{c.r(r)}</td>)}
-            </tr>
-          ))}
+          {rows.map((r, i) => {
+            const detail = renderDetail?.(r)
+            return (
+              <React.Fragment key={r.id ?? r.tag ?? i}>
+                <tr onClick={onRow ? () => onRow(r) : undefined} style={onRow ? { cursor: 'pointer' } : undefined}>
+                  {cols.map((c) => <td key={c.h} className={c.n ? 'n' : ''}>{c.r(r)}</td>)}
+                </tr>
+                {detail && <tr><td colSpan={cols.length}>{detail}</td></tr>}
+              </React.Fragment>
+            )
+          })}
         </tbody>
       </table>
     </div>

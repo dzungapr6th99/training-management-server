@@ -26,8 +26,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from wire import recv_msg, send_msg  # noqa: E402
 
-ENV_PY = ROOT / "env" / "python.exe"
-from mhh_paths import ISAAC_PY  # noqa: E402  (ISAAC_SIM_DIR env var overrides the Isaac Sim location)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))  # app.config: paths from .env
+from app.config import HF_DATASETS_CACHE, HF_HOME, HF_HUB_OFFLINE  # noqa: E402
+from app.config import ISAAC_SIM_PYTHON as ISAAC_PY  # noqa: E402
+from app.config import TRAIN_PYTHON as ENV_PY  # noqa: E402
+
 HOST = "127.0.0.1"
 
 
@@ -63,8 +66,9 @@ def start_server(args, env, log_path):
     if port_open(args.port):
         sys.exit(f"[harness] port {args.port} is already in use; stop that server or pick another --port")
     log = open(log_path, "a", encoding="utf-8")
-    cmd = [str(ENV_PY), "-u", str(ROOT / "scripts" / "policy_server.py"), "--checkpoint", args.checkpoint,
-           "--port", str(args.port), *args.server_args.split()]
+    script = Path(args.server_script)
+    ck = ["--checkpoint", args.checkpoint] if script.name == "policy_server.py" else []  # the router takes --route
+    cmd = [args.policy_python, "-u", str(script), *ck, "--port", str(args.port), *args.server_args.split()]
     proc = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, env=env, cwd=ROOT)
     t0 = time.time()
     while not port_open(args.port):
@@ -102,7 +106,12 @@ def read_episodes(path):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--checkpoint", required=True)
+    ap.add_argument("--server-script", default=str(ROOT / "scripts" / "policy_server.py"),
+                    help="policy server; shop_router_server.py (ACT + coordinator) gets its --route via --server-args "
+                         "and --checkpoint is only a label in the results")
     ap.add_argument("--sim-script", default=str(ROOT / "scripts" / "yellowarm_sim.py"))
+    ap.add_argument("--isaac-python", default=str(ISAAC_PY))
+    ap.add_argument("--policy-python", default=str(ENV_PY))
     ap.add_argument("--port", type=int, default=5560)
     ap.add_argument("--episodes", type=int, required=True)
     ap.add_argument("--seed", type=int, required=True, help="episode i uses seed + i")
@@ -112,48 +121,62 @@ def main():
     ap.add_argument("--server-args", default="", help="extra policy_server.py args in one string, e.g. "
                     "\"--noise fixed --rtc-horizon 16\"")
     ap.add_argument("--retries", type=int, default=2, help="restarts after the server or the sim dies")
+    ap.add_argument("--max-fails", type=int, default=None,
+                    help="early stop: once more than this many seeds of the run failed, the result can no longer pass "
+                         "(the app's test flow: episodes - min_pass), so stop the sim and write what ran")
     ap.add_argument("--server-timeout", type=float, default=600)
     ap.add_argument("--overwrite", action="store_true", help="replace an existing results/<tag>.json")
+    ap.add_argument("--data-root", help="write results/ and logs/ under this folder instead of the app folder (the web app passes STUDIO_DATA_ROOT so its index sees the run)")
     ap.add_argument("--resume", action="store_true",
                     help="keep logs/eval_<tag>.episodes.jsonl from an interrupted run of the SAME config and only run "
                          "the missing seeds")
     args, extra = ap.parse_known_args()
     extra = [a for a in extra if a != "--"]
 
-    out = ROOT / "results" / f"{args.tag}.json"
+    data = Path(args.data_root).resolve() if args.data_root else ROOT
+    out = data / "results" / f"{args.tag}.json"
     if out.exists() and not args.overwrite:
         sys.exit(f"[harness] {out} exists; pass --overwrite to replace it")
-    out.parent.mkdir(exist_ok=True)
-    (ROOT / "logs").mkdir(exist_ok=True)
-    jsonl = ROOT / "logs" / f"eval_{args.tag}.episodes.jsonl"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    (data / "logs").mkdir(parents=True, exist_ok=True)
+    jsonl = data / "logs" / f"eval_{args.tag}.episodes.jsonl"
     if args.resume and jsonl.exists():
         print(f"[harness] resume: {len({e['seed'] for e in read_episodes(jsonl)})} episodes kept from {jsonl}",
               flush=True)
     else:
         jsonl.unlink(missing_ok=True)
-    srv_log = ROOT / "logs" / f"eval_{args.tag}_server.log"
+    srv_log = data / "logs" / f"eval_{args.tag}_server.log"
     srv_log.unlink(missing_ok=True)
 
-    env = dict(os.environ, HF_HOME=str(ROOT / "models" / "hf_home"), HF_HUB_OFFLINE="1",
-               HF_DATASETS_CACHE=str(Path(ROOT.anchor) / "hfds"), TOKENIZERS_PARALLELISM="false")
+    env = dict(os.environ, HF_HOME=str(HF_HOME), HF_HUB_OFFLINE=HF_HUB_OFFLINE,
+               HF_DATASETS_CACHE=str(HF_DATASETS_CACHE), TOKENIZERS_PARALLELISM="false")
     started = dt.datetime.now().isoformat(timespec="seconds")
     t0 = time.time()
     server = None
     attempts = []
     info_start = info_end = None
+    stopped_early = False
+
+    def too_many_fails():
+        if args.max_fails is None:
+            return False
+        by = {e["seed"]: bool(e["success"]) for e in read_episodes(jsonl) if args.seed <= e["seed"] < args.seed + args.episodes}
+        return sum(not ok for ok in by.values()) > args.max_fails
     try:
         for attempt in range(args.retries + 1):
             done = {e["seed"] for e in read_episodes(jsonl)}
             todo = [args.seed + i for i in range(args.episodes) if args.seed + i not in done]
-            if not todo:
+            if not todo or too_many_fails():
+                stopped_early = bool(todo)
                 break
             # resume at the first unfinished seed; any finished seeds after it are simply re-run and deduplicated
             first, n = todo[0], args.seed + args.episodes - todo[0]
             if server is None or server.poll() is not None:
                 server = start_server(args, env, srv_log)
                 info_start = info_start or server_info(args.port)
-            sim_log = ROOT / "logs" / f"eval_{args.tag}_sim{attempt}.log"
-            cmd = [str(ISAAC_PY), args.sim_script, "--headless", "--port", str(args.port), "--episodes", str(n),
+            sim_log = data / "logs" / f"eval_{args.tag}_sim{attempt}.log"
+            display_args = [] if Path(args.sim_script).name == "dual_orca_pick_sim.py" else ["--headless"]
+            cmd = [args.isaac_python, args.sim_script, *display_args, "--port", str(args.port), "--episodes", str(n),
                    "--seed", str(first), "--exec-steps", str(args.exec_steps),
                    "--episode-seconds", str(args.episode_seconds), "--results-json", str(jsonl), *extra]
             print(f"[harness] attempt {attempt}: seeds {first}..{first + n - 1}, sim log {sim_log}", flush=True)
@@ -166,6 +189,10 @@ def main():
                         time.sleep(5)  # let the sim log its ConnectionError before it is killed
                         kill_tree(sim)
                         break
+                    if too_many_fails():
+                        reason, stopped_early = f"stopped early: more than {args.max_fails} failed", True
+                        kill_tree(sim)
+                        break
                     time.sleep(2)
                 kill_tree(sim)  # Kit sometimes lingers after close()
             got = len({e["seed"] for e in read_episodes(jsonl)})
@@ -173,6 +200,8 @@ def main():
             attempts.append({"attempt": attempt, "first_seed": first, "episodes_requested": n,
                              "episodes_total_after": got, "end": reason})
             print(f"[harness] attempt {attempt} ended ({reason}); {got}/{args.episodes} episodes done", flush=True)
+            if stopped_early:
+                break
         if server is not None and server.poll() is None:
             info_end = server_info(args.port)  # vram_peak_gib now covers the whole run
     finally:
@@ -183,7 +212,8 @@ def main():
         if args.seed <= e["seed"] < args.seed + args.episodes:
             by_seed[e["seed"]] = dict(e, episode=e["seed"] - args.seed)  # a re-run seed keeps its latest result
     eps = [by_seed[s] for s in sorted(by_seed)]
-    n, k = len(eps), sum(bool(e["success"]) for e in eps)
+    valid = [episode for episode in eps if episode.get("valid", True)]
+    n, k = len(valid), sum(bool(e["success"]) for e in valid)
     n_inf = sum(e.get("n_infer") or 0 for e in eps)
     infer_mean = (sum((e.get("infer_ms_mean") or 0) * (e.get("n_infer") or 0) for e in eps) / n_inf) if n_inf else None
     res = {
@@ -194,7 +224,11 @@ def main():
                    "server_args": args.server_args, "host": platform.node()},
         "started": started,
         "wall_seconds": round(time.time() - t0, 1),
-        "complete": n == args.episodes,
+        "complete": len(eps) == args.episodes,
+        "n_attempted": len(eps),
+        "n_invalid": len(eps) - n,
+        "stopped_early": stopped_early,
+        "max_fails": args.max_fails,
         "n_episodes": n,
         "n_success": k,
         "success_rate": round(k / n, 4) if n else None,
@@ -211,8 +245,8 @@ def main():
     out.write_text(json.dumps(res, indent=2), encoding="utf-8")
     print(f"[harness] {args.tag}: {k}/{n} success, Wilson95 {res['wilson95']}, infer {res['infer_ms_mean']} ms, "
           f"{res['wall_seconds']}s -> {out}", flush=True)
-    if n < args.episodes:
-        sys.exit(f"[harness] incomplete: {n}/{args.episodes} episodes after {len(attempts)} attempts")
+    if len(eps) < args.episodes and not stopped_early:
+        sys.exit(f"[harness] incomplete: {len(eps)}/{args.episodes} episodes after {len(attempts)} attempts")
 
 
 if __name__ == "__main__":

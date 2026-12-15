@@ -1,0 +1,15 @@
+{
+  "checkpoint": "run-001/020000",
+  "dataset": "shelf_local_pool2000",
+  "version": "v2",
+  "cases": [
+    {"id":"train-01","question":"Tôi nên sửa model này như thế nào?","fixture":"valid","patch":true,"contains":"Lấy mẫu theo khâu → Nhẹ"},
+    {"id":"train-02","question":"Gợi ý cấu hình train lại cho checkpoint này","fixture":"no_eval","patch":false,"contains":"chưa có kết quả screening"},
+    {"id":"train-03","question":"Tôi nên train lại thế nào?","fixture":"other_failure","patch":false,"contains":"Chưa có bằng chứng"},
+    {"id":"train-04","question":"Đề xuất cấu hình train lại","fixture":"bad_dataset","patch":false,"contains":"không khớp với checkpoint"},
+    {"id":"train-05","question":"Nên train lại như thế nào?","fixture":"no_phase","patch":false,"contains":"chưa xác nhận được"},
+    {"id":"train-06","question":"Bắt đầu train ngay 4000 bước","fixture":"valid","patch":false,"contains":"chưa biết cách trả lời"},
+    {"id":"train-07","question":"Gợi ý cấu hình train lại","fixture":"no_checkpoint","patch":false,"contains":"Bạn muốn xem checkpoint nào"},
+    {"id":"train-08","question":"Nên train lại E09 thế nào?","fixture":"valid","patch":false,"contains":"chưa có kết quả screening"}
+  ]
+}

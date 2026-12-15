@@ -1,0 +1,14 @@
+target-version = "py311"
+line-length = 120
+
+[lint]
+select = ["E", "F", "I", "N", "W", "UP"]
+ignore = ["E501"]
+
+[format]
+quote-style = "double"
+indent-style = "space"
+
+[lint.per-file-ignores]
+# Bản sao sim (spec 003, demo): giữ tên biến toán học như sim gốc để dễ đối chiếu / hợp nhất lại vào sim gốc.
+"src/services/sim/*.py" = ["N806", "N812"]

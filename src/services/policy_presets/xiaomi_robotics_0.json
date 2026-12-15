@@ -1,0 +1,72 @@
+{
+  "id": "xiaomi_robotics_0",
+  "name": "Xiaomi Robotics-0",
+  "vendor": "Xiaomi Robotics",
+  "runner": "external_cmd",
+  "description": "Xiaomi XR-0. Studio prepares Franka FR3 front and wrist videos, or Yellowarm + ORCA (46 joints, head camera) with the 32-slot action head widened to 46, from LeRobot. The original earphone recipe uses three synchronized views and native episode JSON annotations.",
+  "base_model": {
+    "label": "XiaomiRobotics/Xiaomi-Robotics-0-Pretrain",
+    "entrypoint": "tools/train.py",
+    "repo_env": "STUDIO_XIAOMI_REPO",
+    "python_env": "STUDIO_XIAOMI_PYTHON",
+    "base_env": "STUDIO_XIAOMI_BASE"
+  },
+  "architecture": [],
+  "modes": [
+    {
+      "id": "synchronous",
+      "name": "Synchronous",
+      "recommended": true,
+      "defaults": {
+        "steps": 30000,
+        "batch_size": 16
+      }
+    },
+    {
+      "id": "asynchronous",
+      "name": "Asynchronous",
+      "defaults": {
+        "steps": 30000,
+        "batch_size": 16
+      }
+    },
+    {
+      "id": "frozen_vlm",
+      "name": "Yellowarm + ORCA · VLM đóng băng (DiT + projector, 1 GPU)",
+      "recommended": false,
+      "defaults": {
+        "steps": 20000,
+        "batch_size": 16
+      }
+    },
+    {
+      "id": "franka_optimizer_smoke",
+      "name": "Franka FR3 · kiểm tra 1 bước optimizer",
+      "recommended": false,
+      "defaults": {
+        "steps": 1,
+        "batch_size": 1
+      }
+    }
+  ],
+  "params": [
+    {
+      "key": "steps",
+      "label": "Training steps",
+      "type": "int",
+      "tier": "basic",
+      "min": 1,
+      "max": 200000,
+      "cli": "trainer.max_steps={v}"
+    },
+    {
+      "key": "batch_size",
+      "label": "Batch size",
+      "type": "int",
+      "tier": "basic",
+      "min": 1,
+      "max": 128,
+      "cli": "data.params.train_datasets.batch_size={v}"
+    }
+  ]
+}

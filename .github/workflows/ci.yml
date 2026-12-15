@@ -1,0 +1,59 @@
+name: CI
+
+# App Python ở gốc repo (agent + backend mới của Training app) và Training app cũ
+# (apps/Training-Management-Server, được ruff kiểm). Mỗi app một workflow (ADR-007).
+on:
+  push:
+    branches: [main, dev]
+    paths: &python-paths
+      - "src/**"
+      - "tests/**"
+      - "scripts/**"
+      - "eval/**"
+      - "prompts/**"
+      - "apps/Training-Management-Server/**"
+      - "apps/ai-frontend/openapi.json" # test hợp đồng so file này với backend
+      - "requirements.txt"
+      - "ruff.toml"
+      - "pytest.ini"
+      - ".github/workflows/ci.yml"
+  pull_request:
+    branches: [main, dev]
+    paths: *python-paths
+  merge_group:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-and-test:
+    name: Python lint and tests
+    runs-on: [self-hosted, Linux, X64, cohort5] # runner tự host của trường (cohort 5)
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11" # ADR-006
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Lint with ruff
+        run: ruff check .
+
+      - name: Run tests
+        run: pytest tests/ -v --tb=short
+        env:
+          APP_ENV: test
+          OPENAI_API_KEY: ""

@@ -5,7 +5,8 @@ picks it top-down with the power-grasp synergy and lifts it. Same structure as t
 
   --expert --record DIR     scripted expert (IK + grasp synergy), saves successful episodes as episode_XXXX.npz
   --port P                  policy evaluation over wire.py (policy_server.py), one JSON line per episode
-  (no headless) --expert    watch it in the Isaac Sim GUI (add --loop to keep going)
+  --agent-url URL           Gate 2 evaluation against the Jetson Rust agent over HTTP and ROS 2
+  --expert                 watch it in the Isaac Sim GUI (add --loop to keep going)
 
 Data format (embodiment yellowarm_two_orca_v1, action space 'arm_synergy_v1', 18-D, left then right):
   per side [yellowarm_joint1..7, wrist, grasp]   grasp 0 = open hand ... 1 = closed power grasp (dual_orca_kin.grasp_pose)
@@ -22,7 +23,6 @@ import sys
 import time
 
 parser = argparse.ArgumentParser()
-parser.add_argument("--headless", action="store_true")
 parser.add_argument("--expert", action="store_true")
 parser.add_argument("--record", default="", help="expert: save successful episodes (.npz) here")
 parser.add_argument("--episodes", type=int, default=0, help="expert: successful episodes to record; eval: episodes")
@@ -33,7 +33,7 @@ parser.add_argument("--control-hz", type=float, default=25.0)
 parser.add_argument("--physics-hz", type=float, default=100.0)
 parser.add_argument("--img-size", type=int, default=256)
 parser.add_argument("--grasp-dz", type=float, default=None, help="grasp-centre height offset (m; default: planner)")
-parser.add_argument("--grasp-dy", type=float, default=0.0, help="grasp-centre offset along the robot front (-Y) (m)")
+parser.add_argument("--grasp-dy", type=float, default=0.0, help="grasp-centre offset along the robot front (+Y) (m)")
 parser.add_argument("--dart-noise", type=float, default=0.0, help="expert: DART noise on arm targets (rad)")
 parser.add_argument("--dart-tau", type=float, default=5.0)
 parser.add_argument("--results-json", default="")
@@ -43,20 +43,29 @@ parser.add_argument("--live-every", type=int, default=3, help="--live-dir: write
 parser.add_argument("--debug", action="store_true")
 parser.add_argument("--cam-probe", action="store_true", help="render head-camera candidates at the grasp pose")
 parser.add_argument("--port", type=int, default=0)
+parser.add_argument("--agent-url", help="Jetson base URL up to /api/vla")
+parser.add_argument("--chat", action="store_true",
+                    help="same scene as the harness, but live: the Jetson frontend /chat drives the robot (no episodes)")
+parser.add_argument("--image-every", type=int, default=2, help="--chat: publish camera frames every N control steps")
+parser.add_argument("--agent-profile", default="act-dual-orca")
+parser.add_argument("--agent-version")
+parser.add_argument("--robot-usd", help="use this URDF-imported USD for the simulation")
 parser.add_argument("--exec-steps", type=int, default=8)
 parser.add_argument("--episode-seconds", type=float, default=12.0)
 parser.add_argument("--max-step-rad", type=float, default=0.3)
-args, _ = parser.parse_known_args()
+args = parser.parse_args()
+if args.agent_url and (args.port or args.expert or args.episodes < 1 or not args.results_json or not args.agent_version):
+    parser.error("--agent-url requires --agent-version, --episodes and --results-json and selects ROS evaluation")
 sys.stdout.reconfigure(line_buffering=True)
 
 from isaacsim import SimulationApp  # noqa: E402
 
-simulation_app = SimulationApp({"headless": args.headless, "width": 1280, "height": 720})
+simulation_app = SimulationApp({"headless": False, "width": 1280, "height": 720})
 
+import isaacsim.core.experimental.utils.stage as stage_utils  # noqa: E402
 import numpy as np  # noqa: E402
 import omni.timeline  # noqa: E402
 import omni.usd  # noqa: E402
-import isaacsim.core.experimental.utils.stage as stage_utils  # noqa: E402
 from isaacsim.core.experimental.materials import OmniPbrMaterial, RigidBodyMaterial  # noqa: E402
 from isaacsim.core.experimental.objects import Cube, DistantLight, DomeLight, GroundPlane  # noqa: E402
 from isaacsim.core.experimental.prims import Articulation, GeomPrim, RigidPrim  # noqa: E402
@@ -66,10 +75,14 @@ from pxr import Gf, UsdGeom, UsdPhysics  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+from pathlib import Path  # noqa: E402
+
 import dual_orca_kin as K  # noqa: E402
 import dual_orca_rig as rig  # noqa: E402
 from embodiment import Embodiment  # noqa: E402
-from mhh_paths import DUAL_URDF, DUAL_USD_DIR, dual_import_usd  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))  # app.config: paths from .env
+from app.config import dual_import_usd  # noqa: E402
 
 E = Embodiment()
 KIN = K.Kin()
@@ -108,10 +121,10 @@ def mat_to_quat(R):
 
 
 def usd_file():
-    p = dual_import_usd()
-    if p is None:
+    p = Path(args.robot_usd).resolve() if args.robot_usd else dual_import_usd()
+    if p is None or not p.is_file():
         sys.exit("no robot USD: run run_dual_probe.bat --import first")
-    return str(p)
+    return p.as_posix()
 
 
 def make_camera(path, pos, quat, fov_deg):
@@ -135,7 +148,7 @@ class Scene:
         stage_utils.add_reference_to_stage(usd_path=usd_file(), path="/World/robot")
         self.root, _ = rig.apply_rig(stage, "/World/robot", E)
         # table
-        tw, td = TABLE_X[1] - TABLE_X[0], TABLE_Y[0] - TABLE_Y[1]
+        tw, td = TABLE_X[1] - TABLE_X[0], abs(TABLE_Y[1] - TABLE_Y[0])
         th = TABLE_TOP - P.FLOOR_Z
         c = Cube("/World/table", sizes=1.0, translations=np.array([0.0, (TABLE_Y[0] + TABLE_Y[1]) / 2, P.FLOOR_Z + th / 2]),
                  scales=np.array([tw, td, th]))
@@ -150,7 +163,7 @@ class Scene:
         mp.set_input_values("diffuse_color_constant", [0.3, 0.3, 0.33])
         ped.apply_visual_materials(mp)
         # cube
-        Cube("/World/cube", sizes=1.0, translations=np.array([0.2, -0.37, TABLE_TOP + CUBE / 2]),
+        Cube("/World/cube", sizes=1.0, translations=np.array([0.2, 0.37, TABLE_TOP + CUBE / 2]),
              scales=np.array([CUBE, CUBE, CUBE]))
         g = GeomPrim("/World/cube", apply_collision_apis=True)
         RigidPrim("/World/cube")
@@ -163,12 +176,12 @@ class Scene:
         self.cube_mat.set_input_values("diffuse_color_constant", list(COLORS["red"]))
         Cube("/World/cube").apply_visual_materials(self.cube_mat)
         # cameras: head (fixed), one on each ORCA tower looking along the fingers
-        head = np.array([0.0, -0.20, 1.45])  # head above and slightly in front of the shoulders (chosen with --cam-probe;
+        head = np.array([0.0, 0.20, 1.45])  # head above and slightly in front of the shoulders (chosen with --cam-probe;
         # during the grasp the hand itself hides the cube from any overhead view: camera3 sees it)
-        self.cams = {"camera1": make_camera("/World/head_cam", head, look_at_quat(head, (0.16, -0.40, TABLE_TOP)), 62.0)}
+        self.cams = {"camera1": make_camera("/World/head_cam", head, look_at_quat(head, (0.16, 0.40, TABLE_TOP)), 62.0)}
         if args.save_frames or args.live_dir:  # outside view for humans (debug frames / live monitor; not recorded)
-            eye = np.array([0.75, -0.80, 0.62])
-            self.cams["dbg"] = make_camera("/World/dbg_cam", eye, look_at_quat(eye, (0.18, -0.38, 0.45)), 45.0)
+            eye = np.array([0.75, 0.80, 0.62])
+            self.cams["dbg"] = make_camera("/World/dbg_cam", eye, look_at_quat(eye, (0.18, 0.38, 0.45)), 45.0)
         W0 = KIN.fk({})
         for s, cn in (("left", "camera2"), ("right", "camera3")):
             tower = next(p for p in stage.Traverse()
@@ -230,7 +243,10 @@ class Robot:
         return np.array(out, np.float32), q.astype(np.float32)
 
     def apply(self, a18):
-        self.target = self.synergy_to_full(np.asarray(a18, float), self.target)
+        self.apply_full(self.synergy_to_full(np.asarray(a18, float), self.target))
+
+    def apply_full(self, targets):
+        self.target = np.asarray(targets)
         self._send(self.target)
         for _ in range(self.decimation):
             simulation_app.update()
@@ -450,12 +466,10 @@ def save_episode(rec, path, ep, info):
 
 
 def gui_camera():
-    if args.headless:
-        return
     try:
         from isaacsim.core.rendering_manager import ViewportManager
 
-        ViewportManager.set_camera_view("/OmniverseKit_Persp", eye=[1.3, -1.6, 1.25], target=[0.1, -0.3, 0.55])
+        ViewportManager.set_camera_view("/OmniverseKit_Persp", eye=[1.3, 1.6, 1.25], target=[0.1, 0.3, 0.55])
     except Exception as e:
         print(f"[sim] viewport camera not set: {e!r}")
 
@@ -604,9 +618,104 @@ def evaluate():
     sock.close()
 
 
+def evaluate_jetson():
+    from jetson_eval_transport import JetsonAgent
+
+    if args.control_hz != E.control_hz or args.exec_steps < 1 or args.episode_seconds <= 0:
+        raise ValueError("Gate 2 requires the embodiment's control rate and positive episode length and exec_steps")
+    robot = Robot(Scene())
+    agent = JetsonAgent(args.agent_url, args.agent_profile, args.agent_version, NAMES, CAM_NAMES)
+    steps = int(round(args.episode_seconds * args.control_hz))
+    wins = 0
+    try:
+        with open(args.results_json, "x", encoding="utf-8") as results:
+            for episode in range(args.episodes):
+                seed = args.seed + episode
+                print(f"[jetson-eval] preparing seed {seed} ({episode + 1}/{args.episodes})", flush=True)
+                ep = new_episode(np.random.default_rng(seed))
+                if ep is None:
+                    raise RuntimeError(f"Evaluation seed {seed} has no feasible layout")
+                setup_episode(robot, ep)
+                z0 = robot.cube_pose()[0][2]
+
+                published = agent.episode(ep["task"], steps, args.exec_steps,
+                                          lambda: (robot.q_full(), robot.grab()), robot.apply_full)
+                for _ in range(10):
+                    robot.apply_full(robot.target)
+                success, checks = check_success(robot, ep, z0)
+                wins += success
+                row = {"seed": seed, "task": ep["task"], "version": args.agent_version,
+                       "success": bool(success), "steps": steps,
+                       "published_steps": published, "exec_steps": args.exec_steps,
+                       "control_hz": args.control_hz, "episode_seconds": args.episode_seconds, **checks}
+                print(f"[jetson-eval] {episode + 1}/{args.episodes} seed {seed}: {row} [{wins} successful]", flush=True)
+                print(json.dumps(row), file=results, flush=True)
+    finally:
+        agent.close()
+
+
+def chat():
+    """One harness scene (same robot, table, cube and cameras), kept live as a ROS peer of the Jetson agent.
+
+    The user types commands in the Jetson frontend; the agent publishes joint_command and this loop applies them one
+    per control step at wall-clock control_hz. Type `reset` (new cube layout) or `quit` in this console."""
+    import queue
+    import threading
+
+    from jetson_eval_transport import JetsonLiveLink
+
+    if args.control_hz != E.control_hz or args.image_every < 1:
+        raise ValueError("Chat mode needs the embodiment's control rate and --image-every >= 1")
+    robot = Robot(Scene())
+    gui_camera()
+    link = JetsonLiveLink(NAMES, CAM_NAMES)
+    seed = args.seed
+    typed = queue.Queue()
+    threading.Thread(target=lambda: [typed.put(line.strip().lower()) for line in sys.stdin], daemon=True).start()
+
+    def reset():
+        nonlocal seed
+        ep = new_episode(np.random.default_rng(seed))
+        if ep is None:
+            raise RuntimeError(f"Seed {seed} has no feasible cube layout")
+        setup_episode(robot, ep)
+        link.clear_commands()
+        print(f"[chat] scene ready (seed {seed}, {ep['color']} cube at {np.round(ep['pos'], 3)}); "
+              "open /chat on the Jetson frontend", flush=True)
+        seed += 1
+
+    reset()
+    period, step, deadline = 1.0 / args.control_hz, 0, time.monotonic()
+    try:
+        while simulation_app.is_running():
+            while not typed.empty():
+                word = typed.get()
+                if word == "reset":
+                    reset()
+                elif word in ("quit", "exit", "q"):
+                    return
+            link.spin()
+            command = link.pop_command()
+            if command is None:
+                robot.apply_full(robot.target)  # idle: hold the last targets
+            else:
+                unknown = set(command) - set(NAMES)
+                if unknown:
+                    raise ValueError(f"Jetson command has joints the robot lacks: {sorted(unknown)[:3]}")
+                robot.apply_full([command.get(n, robot.target[i]) for i, n in enumerate(NAMES)])
+            link.publish(robot.q_full(), robot.grab() if step % args.image_every == 0 else None)
+            step += 1
+            deadline += period
+            time.sleep(max(0.0, deadline - time.monotonic()))
+            if deadline < time.monotonic() - 1.0:  # sim slower than real time: do not try to catch up
+                deadline = time.monotonic()
+    finally:
+        link.close()
+
+
 def cam_probe():
-    from PIL import Image
     from isaacsim.core.experimental.prims import XformPrim
+    from PIL import Image
 
     scene = Scene()
     robot = Robot(scene)
@@ -614,8 +723,8 @@ def cam_probe():
     setup_episode(robot, ep)
     out = os.path.join(os.path.dirname(HERE), "logs", "dual_pick", "cam_probe")
     os.makedirs(out, exist_ok=True)
-    cands = [(-0.12, -0.08, 1.40), (0.0, -0.10, 1.60), (0.0, -0.20, 1.45), (-0.25, -0.15, 1.35), (0.0, -0.32, 1.30),
-             (-0.15, -0.25, 1.50), (0.10, -0.15, 1.55), (0.0, 0.0, 1.75)]
+    cands = [(-0.12, 0.08, 1.40), (0.0, 0.10, 1.60), (0.0, 0.20, 1.45), (-0.25, 0.15, 1.35), (0.0, 0.32, 1.30),
+             (-0.15, 0.25, 1.50), (0.10, 0.15, 1.55), (0.0, 0.0, 1.75)]
     cam = XformPrim("/World/head_cam")
     for tag, q8 in (("reach", ep["plan"]["down"][-1]), ("start", P.ready_pose())):
         robot.teleport(np.r_[left_rest(), 0.0, q8, K.G_PRESHAPE])
@@ -623,7 +732,7 @@ def cam_probe():
             robot.apply(np.r_[left_rest(), 0.0, q8, K.G_PRESHAPE])
         imgs = []
         for eye in cands:
-            cam.set_world_poses(positions=np.array([eye]), orientations=np.array([look_at_quat(eye, (0.16, -0.38, TABLE_TOP))]))
+            cam.set_world_poses(positions=np.array([eye]), orientations=np.array([look_at_quat(eye, (0.16, 0.38, TABLE_TOP))]))
             for _ in range(4):
                 simulation_app.update()
             imgs.append(robot.grab()[0])
@@ -638,9 +747,13 @@ def main():
         evaluate()
     elif args.expert:
         expert()
+    elif args.chat:
+        chat()
+    elif args.agent_url:
+        evaluate_jetson()
     else:
-        sys.exit("choose --expert or --port")
-    if not args.headless and args.loop:
+        sys.exit("choose --expert, --port, --agent-url or --chat")
+    if args.loop:
         while simulation_app.is_running():
             simulation_app.update()
     simulation_app.close()

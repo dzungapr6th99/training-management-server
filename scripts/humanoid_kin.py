@@ -21,7 +21,12 @@ import xml.etree.ElementTree as ET
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-from mhh_paths import YELLOWARM_URDF as _URDF  # noqa: E402
+import sys  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))  # app.config: paths from .env
+from app.config import YELLOWARM_URDF as _URDF  # noqa: E402
+
 URDF = _URDF.as_posix()
 ARM_JOINTS = [f"yellowarm_joint{i}" for i in range(1, 8)]
 TCP_OFFSET = 0.085  # grasp point along link7 +Z (same as yellowarm_sim.py)

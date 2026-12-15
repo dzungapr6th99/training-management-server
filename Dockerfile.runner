@@ -1,0 +1,129 @@
+# syntax=docker/dockerfile:1
+# =============================================================================
+# Multi-stage GPU Runner Dockerfile (ADR-020)
+#
+# Targets:
+#   - dev   : Bản nhẹ chạy trên Mac / CPU để test luồng job & sync Hugging Face
+#   - train : Bản GPU (Linux + NVIDIA CUDA) để huấn luyện thật (LeRobot + PyTorch)
+#
+# Lưu ý tối ưu:
+#   - PyTorch wheel (cu128) đã đóng gói sẵn CUDA runtime + cuDNN trong /opt/venv,
+#     nên không cần base `nvidia/cuda:*-runtime` (~2.5 GB) gây trùng lặp 2 bản CUDA.
+#     Chỉ cần `python:3.11-slim` + biến NVIDIA_VISIBLE_DEVICES / NVIDIA_DRIVER_CAPABILITIES
+#     để nvidia-container-toolkit gắn driver & `nvidia-smi` từ máy host.
+#   - Tách stage builder / runtime để bỏ gcc, build tools, pip cache khỏi image cuối.
+#
+# Cách build:
+#   docker build -f Dockerfile.runner --target dev   -t grasptransfer-runner:dev   .
+#   docker build -f Dockerfile.runner --target train -t grasptransfer-runner:train .
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# DEV — Stage 1: dev-builder (cài huggingface_hub vào /opt/venv)
+# -----------------------------------------------------------------------------
+FROM python:3.11-slim AS dev-builder
+
+ENV PIP_DISABLE_PIP_VERSION_CHECK=1
+
+RUN python -m venv /opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
+
+RUN --mount=type=cache,target=/root/.cache/pip \
+    pip install "huggingface_hub>=0.25.0"
+
+# -----------------------------------------------------------------------------
+# DEV — Stage 2: dev (runtime nhẹ, non-root, có huggingface_hub)
+# -----------------------------------------------------------------------------
+FROM python:3.11-slim AS dev
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PATH="/opt/venv/bin:$PATH" \
+    RUNNER_WORK_DIR=/work \
+    HF_HOME=/work/cache/hf
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    openssh-client \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd --system --gid 1000 runner \
+    && useradd --system --uid 1000 --gid runner --no-create-home runner \
+    && mkdir -p /work \
+    && chown runner:runner /work
+
+WORKDIR /app
+COPY --from=dev-builder /opt/venv /opt/venv
+COPY --chown=runner:runner src/services/hf_sync.py /app/src/services/hf_sync.py
+COPY --chown=runner:runner scripts/gpu_runner.py /app/scripts/gpu_runner.py
+COPY --chown=runner:runner scripts/jetson_bench.py /app/scripts/jetson_bench.py
+
+USER runner
+WORKDIR /work
+
+ENTRYPOINT ["python", "/app/scripts/gpu_runner.py"]
+
+# -----------------------------------------------------------------------------
+# TRAIN — Stage 1: train-builder (cài PyTorch CUDA + LeRobot + HF vào /opt/venv)
+# -----------------------------------------------------------------------------
+FROM python:3.12-slim AS train-builder
+
+ARG TORCH_INDEX_URL=https://download.pytorch.org/whl/cu128
+ARG TORCH_VERSION=2.11.0
+ARG TORCHVISION_VERSION=0.26.0
+ARG LEROBOT_VERSION=0.6.1
+
+ENV PIP_DISABLE_PIP_VERSION_CHECK=1
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    git \
+    pkg-config \
+    libavformat-dev \
+    libavcodec-dev \
+    libavdevice-dev \
+    libavutil-dev \
+    libswscale-dev \
+    libswresample-dev \
+    libavfilter-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN python -m venv /opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
+
+RUN --mount=type=cache,target=/root/.cache/pip \
+    pip install --index-url "${TORCH_INDEX_URL}" \
+        "torch==${TORCH_VERSION}" "torchvision==${TORCHVISION_VERSION}" \
+    && pip install "huggingface_hub>=0.25.0" "lerobot[training]==${LEROBOT_VERSION}"
+
+# -----------------------------------------------------------------------------
+# TRAIN — Stage 2: train (runtime GPU gọn, không build-essential / pip cache)
+# -----------------------------------------------------------------------------
+FROM python:3.12-slim AS train
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PATH="/opt/venv/bin:$PATH" \
+    RUNNER_WORK_DIR=/work \
+    HF_HOME=/work/cache/hf \
+    NVIDIA_VISIBLE_DEVICES=all \
+    NVIDIA_DRIVER_CAPABILITIES=compute,utility
+
+# Giữ ffmpeg (giải mã video LeRobot) và openssh-client (job jetson_bench qua SSH, ADR-025) ở runtime
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ffmpeg \
+    openssh-client \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd --system --gid 1000 runner \
+    && useradd --system --uid 1000 --gid runner --no-create-home runner \
+    && mkdir -p /work \
+    && chown runner:runner /work
+
+WORKDIR /app
+COPY --from=train-builder /opt/venv /opt/venv
+COPY --chown=runner:runner src/services/hf_sync.py /app/src/services/hf_sync.py
+COPY --chown=runner:runner scripts/gpu_runner.py /app/scripts/gpu_runner.py
+COPY --chown=runner:runner scripts/jetson_bench.py /app/scripts/jetson_bench.py
+
+USER runner
+WORKDIR /work
+
+ENTRYPOINT ["python", "/app/scripts/gpu_runner.py"]

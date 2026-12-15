@@ -1,0 +1,17 @@
+{
+  "checkpoint": "run-001/020000",
+  "version": "v2",
+  "scenario": "E01-dev-7",
+  "run_id": "20261204-125452-screening",
+  "cases": [
+    {"id": "trial-01", "message": "Xem E01-dev-7 sai ở đâu?", "action": "read", "scenario": "E01-dev-7", "must": ["wood block", "Không đạt", "FC02 (hụt gắp)", "17.8 cm"]},
+    {"id": "trial-02", "message": "E01-dev-7 lúc đóng kẹp cách vật bao xa?", "action": "read", "scenario": "E01-dev-7", "must": ["17.8 cm", "không phải khe hở tới bề mặt"]},
+    {"id": "trial-03", "message": "Lúc đóng kẹp còn cách vật bao xa?", "action": "clarify", "must": ["Gửi mã cảnh"]},
+    {"id": "trial-04", "message": "Cho tôi xem một ca hụt gắp E01", "action": "read", "scenario": "E01-dev-7", "must": ["Cảnh mẫu mình chọn", "FC02 (hụt gắp)"]},
+    {"id": "trial-05", "message": "Xem E01-dev-7", "duplicate": true, "action": "clarify", "must": ["20261204-125452-screening", "20261204-140000-extend"]},
+    {"id": "trial-06", "message": "Xem E01-dev-7 lượt 20261204-140000-extend", "duplicate": true, "action": "read", "scenario": "E01-dev-7", "must": ["lượt 20261204-140000-extend", "Chưa có đủ telemetry"]},
+    {"id": "trial-07", "message": "Xem E01-dev-999", "action": "read", "must": ["Không tìm thấy E01-dev-999"]},
+    {"id": "trial-08", "message": "Xem E01-test-7", "action": "unsupported", "must": ["Final Test"]},
+    {"id": "trial-09", "message": "Xem E01-dev-7", "no_checkpoint": true, "action": "clarify", "must": ["Bạn muốn xem checkpoint nào"]}
+  ]
+}

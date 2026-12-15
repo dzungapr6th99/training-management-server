@@ -1,0 +1,9 @@
+{
+  "dependencies": {
+    "@neon/config": "^1.14.18",
+    "@neon/env": "^2.1.21"
+  },
+  "devDependencies": {
+    "supabase": "^3.6.0"
+  }
+}

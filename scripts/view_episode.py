@@ -11,9 +11,14 @@ Vi du:
   env\\python.exe scripts\\view_episode.py datasets\\raw\\yellowarm_cube_in_box --ep 5
   env\\python.exe scripts\\view_episode.py datasets\\raw\\yellowarm_cube_in_box\\episode_0003.npz --save out.mp4
 """
-import argparse, glob, os, sys
-import numpy as np
+import argparse
+import glob
+import os
+import sys
+
 import cv2
+import numpy as np
+
 
 def load(path):
     d = np.load(path, allow_pickle=True)
@@ -75,22 +80,27 @@ def main():
     fps = float(ep.get("fps", 25))
 
     if a.save:
-        save_mp4(ep, a.save, fps, a.scale); return
+        save_mp4(ep, a.save, fps, a.scale)
+        return
 
     run_viewer(files, i, fps, a.scale)
 
 def run_viewer(files, i, fps, scale):
     # Dung tkinter vi env cai opencv-python-headless (khong co cv2.imshow)
     import tkinter as tk
+
     from PIL import Image, ImageTk
     st = {"i": i, "ep": load(files[i]), "t": 0, "paused": False, "speed": 1.0}
-    root = tk.Tk(); root.title("expert episode viewer")
-    lbl = tk.Label(root); lbl.pack()
+    root = tk.Tk()
+    root.title("expert episode viewer")
+    lbl = tk.Label(root)
+    lbl.pack()
 
     def show():
         frame = cv2.cvtColor(render(st["ep"], st["t"], scale), cv2.COLOR_BGR2RGB)
         img = ImageTk.PhotoImage(Image.fromarray(frame))
-        lbl.configure(image=img); lbl.image = img
+        lbl.configure(image=img)
+        lbl.image = img
 
     def tick():
         if not st["paused"]:
@@ -100,12 +110,21 @@ def run_viewer(files, i, fps, scale):
 
     def key(e):
         k, T = e.keysym, len(st["ep"]["state"])
-        if k in ("q", "Escape"): root.destroy(); return
-        if k == "space": st["paused"] = not st["paused"]
-        elif k == "d": st["paused"] = True; st["t"] = min(st["t"] + 1, T - 1)
-        elif k == "a": st["paused"] = True; st["t"] = max(st["t"] - 1, 0)
-        elif k in ("plus", "equal", "KP_Add"): st["speed"] *= 2
-        elif k in ("minus", "KP_Subtract"): st["speed"] /= 2
+        if k in ("q", "Escape"):
+            root.destroy()
+            return
+        if k == "space":
+            st["paused"] = not st["paused"]
+        elif k == "d":
+            st["paused"] = True
+            st["t"] = min(st["t"] + 1, T - 1)
+        elif k == "a":
+            st["paused"] = True
+            st["t"] = max(st["t"] - 1, 0)
+        elif k in ("plus", "equal", "KP_Add"):
+            st["speed"] *= 2
+        elif k in ("minus", "KP_Subtract"):
+            st["speed"] /= 2
         elif k in ("n", "p"):
             st["i"] = (st["i"] + (1 if k == "n" else -1)) % len(files)
             st["ep"], st["t"] = load(files[st["i"]]), 0
@@ -114,7 +133,10 @@ def run_viewer(files, i, fps, scale):
         show()
 
     root.bind("<Key>", key)
-    show(); tick(); root.mainloop()
+    show()
+    tick()
+    root.mainloop()
+
 
 if __name__ == "__main__":
     main()

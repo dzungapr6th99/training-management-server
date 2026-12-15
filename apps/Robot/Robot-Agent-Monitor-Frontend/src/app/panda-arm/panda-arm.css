@@ -1,0 +1,621 @@
+/* Panda arm (Franka shelf demo) page only: the look of ai-frontend (oklch tokens, radius 0.625rem, ring-1 cards,
+   pill badges), scoped under .panda-ui so the rest of the monitor keeps its own theme. */
+.panda-ui {
+  --background: oklch(0.16 0.015 262);
+  --foreground: oklch(0.94 0.005 260);
+  --card: oklch(0.2 0.018 262);
+  --primary: oklch(0.68 0.16 264);
+  --primary-foreground: oklch(0.15 0.02 262);
+  --muted: oklch(0.25 0.018 262);
+  --muted-foreground: oklch(0.7 0.015 260);
+  --accent: oklch(0.28 0.04 264);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 14%);
+  --ring-soft: oklch(0.94 0.005 260 / 10%);
+  --success: oklch(0.74 0.14 155);
+  --success-soft: oklch(0.3 0.05 155);
+  --warning: oklch(0.8 0.13 80);
+  --warning-soft: oklch(0.32 0.05 75);
+  --danger: oklch(0.72 0.16 25);
+  --danger-soft: oklch(0.31 0.06 25);
+  --info: oklch(0.74 0.12 245);
+  --info-soft: oklch(0.3 0.05 245);
+  --radius: 0.625rem;
+  margin: -4px;
+  padding: 16px;
+  border-radius: calc(var(--radius) * 1.4);
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 14px;
+  line-height: 1.5;
+  display: grid;
+  gap: 16px;
+}
+.panda-ui * {
+  box-sizing: border-box;
+}
+.panda-ui .p-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.panda-ui .p-head h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.panda-ui .p-head p {
+  margin: 2px 0 0;
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+.panda-ui .p-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.panda-ui .p-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+}
+@media (max-width: 1100px) {
+  .panda-ui .p-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.panda-ui .p-stack {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+/* card: rounded-xl bg-card ring-1 ring-foreground/10 */
+.panda-ui .p-card {
+  background: var(--card);
+  border-radius: calc(var(--radius) * 1.2);
+  box-shadow: 0 0 0 1px var(--ring-soft);
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.panda-ui .p-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.panda-ui .p-card-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.panda-ui .p-card-desc {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+.panda-ui .p-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  margin-bottom: 6px;
+}
+/* badge: rounded-4xl h-5 px-2 text-xs font-medium */
+.panda-ui .p-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+.panda-ui .p-badge.success {
+  background: var(--success-soft);
+  color: var(--success);
+}
+.panda-ui .p-badge.warning {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+.panda-ui .p-badge.danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.panda-ui .p-badge.info {
+  background: var(--info-soft);
+  color: var(--info);
+}
+.panda-ui .p-badge.primary {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.panda-ui .p-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.panda-ui .p-dot.live {
+  animation: panda-pulse 1.2s ease-in-out infinite;
+}
+@keyframes panda-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+/* buttons: shadcn default / outline / secondary / ghost */
+.panda-ui .p-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--foreground);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    opacity 0.15s;
+}
+.panda-ui .p-btn:hover:not(:disabled) {
+  background: var(--accent);
+}
+.panda-ui .p-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.panda-ui .p-btn.primary {
+  background: var(--primary);
+  border-color: transparent;
+  color: var(--primary-foreground);
+}
+.panda-ui .p-btn.primary:hover:not(:disabled) {
+  opacity: 0.9;
+  background: var(--primary);
+}
+.panda-ui .p-btn.secondary {
+  background: var(--muted);
+  border-color: transparent;
+}
+.panda-ui .p-btn.sm {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+.panda-ui .p-btn.selected {
+  border-color: var(--primary);
+  background: var(--accent);
+  color: var(--foreground);
+}
+.panda-ui .p-btn.danger {
+  color: var(--danger);
+}
+/* chips for suites: two lines (id + label), the description below */
+.panda-ui .p-chips {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 6px;
+}
+.panda-ui .p-chip {
+  text-align: left;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--foreground);
+  padding: 6px 10px;
+  cursor: pointer;
+  display: grid;
+  gap: 1px;
+}
+.panda-ui .p-chip:hover:not(:disabled) {
+  background: var(--accent);
+}
+.panda-ui .p-chip.selected {
+  border-color: var(--primary);
+  background: var(--accent);
+}
+.panda-ui .p-chip b {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--primary);
+}
+.panda-ui .p-chip span {
+  font-size: 12px;
+}
+.panda-ui .p-chip:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.panda-ui .p-note {
+  font-size: 12px;
+  color: var(--muted-foreground);
+  border-radius: var(--radius);
+  background: var(--muted);
+  padding: 8px 10px;
+}
+/* input */
+.panda-ui .p-input {
+  width: 100%;
+  height: 36px;
+  border-radius: var(--radius);
+  border: 1px solid var(--input);
+  background: oklch(1 0 0 / 4%);
+  color: var(--foreground);
+  padding: 0 12px;
+  font-size: 14px;
+  outline: none;
+}
+.panda-ui .p-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px oklch(0.68 0.16 264 / 25%);
+}
+.panda-ui .p-input.invalid {
+  border-color: var(--danger);
+}
+.panda-ui .p-alert {
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  font-size: 13px;
+  display: grid;
+  gap: 6px;
+}
+.panda-ui .p-alert.danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.panda-ui .p-alert.success {
+  background: var(--success-soft);
+  color: var(--success);
+}
+.panda-ui .p-alert.info {
+  background: var(--info-soft);
+  color: var(--info);
+}
+/* cameras */
+.panda-ui .p-cams {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  grid-template-rows: auto 1fr;
+  gap: 8px;
+}
+.panda-ui .p-cam.front {
+  grid-row: span 2;
+  align-self: start;
+}
+/* the process beside the video: who acts now (PLAN / BT / MODEL), the running step highlighted */
+.panda-ui .p-flow {
+  border-radius: var(--radius);
+  background: oklch(1 0 0 / 3%);
+  box-shadow: 0 0 0 1px var(--border);
+  padding: 6px;
+  display: grid;
+  gap: 2px;
+  align-content: start;
+  min-height: 0;
+  overflow: hidden;
+}
+.panda-ui .p-flow-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  padding: 0 4px 2px;
+}
+.panda-ui .p-flow-head span:last-child {
+  font-weight: 400;
+  cursor: help;
+}
+.panda-ui .p-flow-row {
+  display: grid;
+  grid-template-columns: 52px 1fr auto;
+  gap: 6px;
+  align-items: center;
+  font-size: 12px;
+  padding: 2px 4px;
+  border-radius: 6px;
+  color: var(--muted-foreground);
+  opacity: 0.75;
+}
+.panda-ui .p-flow-row.past {
+  opacity: 1;
+}
+.panda-ui .p-flow-row.on {
+  opacity: 1;
+  color: var(--foreground);
+  background: var(--accent);
+  box-shadow: inset 2px 0 0 var(--primary);
+}
+.panda-ui .p-flow-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.panda-ui .p-flow-time {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--success);
+}
+.panda-ui .p-flow-row.on .p-flow-time {
+  color: var(--primary);
+}
+.panda-ui .p-actor {
+  justify-self: start;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+.panda-ui .p-actor.info {
+  background: var(--info-soft);
+  color: var(--info);
+}
+.panda-ui .p-actor.warning {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+.panda-ui .p-actor.primary {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.panda-ui .p-actor.success {
+  background: var(--success-soft);
+  color: var(--success);
+}
+.panda-ui .p-flow-row.on .p-actor {
+  animation: panda-pulse 1.2s ease-in-out infinite;
+}
+.panda-ui .p-cam {
+  position: relative;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: oklch(0.12 0.01 262);
+  aspect-ratio: 4 / 3;
+  box-shadow: 0 0 0 1px var(--ring-soft);
+}
+.panda-ui .p-cam img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.panda-ui .p-cam .p-badge {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  background: oklch(0 0 0 / 55%);
+  color: var(--foreground);
+}
+.panda-ui .p-cam-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  text-align: center;
+  padding: 12px;
+}
+/* plan */
+.panda-ui .p-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.panda-ui .p-step {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  gap: 10px;
+  align-items: start;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: oklch(1 0 0 / 3%);
+  box-shadow: 0 0 0 1px var(--border);
+}
+.panda-ui .p-step.running {
+  box-shadow: 0 0 0 1px var(--primary);
+  background: var(--accent);
+}
+.panda-ui .p-step-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+.panda-ui .p-step.done .p-step-num {
+  background: var(--success-soft);
+  color: var(--success);
+}
+.panda-ui .p-step.failed .p-step-num {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.panda-ui .p-step.running .p-step-num {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.panda-ui .p-step-title {
+  font-weight: 500;
+}
+.panda-ui .p-step-sub {
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.panda-ui .p-mono {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 12px;
+}
+.panda-ui .p-phases {
+  display: flex;
+  gap: 4px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+.panda-ui .p-phase {
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+.panda-ui .p-phase.on {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.panda-ui .p-phase.past {
+  background: var(--info-soft);
+  color: var(--info);
+}
+/* shelf map: 4 rows x 2 columns of bins */
+.panda-ui .p-shelf {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.panda-ui .p-bin {
+  border-radius: var(--radius);
+  padding: 8px;
+  min-height: 62px;
+  background: oklch(1 0 0 / 3%);
+  box-shadow: 0 0 0 1px var(--border);
+  display: grid;
+  gap: 4px;
+  align-content: start;
+}
+.panda-ui .p-bin.unserved {
+  opacity: 0.45;
+  background: repeating-linear-gradient(
+    135deg,
+    transparent 0 6px,
+    oklch(1 0 0 / 3%) 6px 12px
+  );
+}
+.panda-ui .p-bin.target {
+  box-shadow: 0 0 0 1px var(--primary);
+  background: var(--accent);
+}
+.panda-ui .p-bin-head {
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+.panda-ui .p-bin .p-row {
+  gap: 4px;
+}
+/* event log */
+.panda-ui .p-log {
+  max-height: 280px;
+  overflow: auto;
+  display: grid;
+  gap: 2px;
+  align-content: start;
+}
+.panda-ui .p-log-line {
+  display: grid;
+  grid-template-columns: 56px 64px 1fr;
+  gap: 8px;
+  font-size: 12px;
+  padding: 3px 4px;
+  border-radius: 6px;
+}
+.panda-ui .p-log-line:hover {
+  background: oklch(1 0 0 / 3%);
+}
+.panda-ui .p-log-line .t {
+  color: var(--muted-foreground);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+}
+.panda-ui .p-log-line .k {
+  font-weight: 500;
+  color: var(--info);
+}
+.panda-ui .p-log-line.result .k,
+.panda-ui .p-log-line.done .k {
+  color: var(--success);
+}
+.panda-ui .p-log-line.reject .k,
+.panda-ui .p-log-line.error .k,
+.panda-ui .p-log-line.skip .k {
+  color: var(--danger);
+}
+.panda-ui .p-empty {
+  text-align: center;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  padding: 20px 8px;
+}
+.panda-ui .p-empty code {
+  font-size: 12px;
+  background: var(--muted);
+  border-radius: 6px;
+  padding: 1px 6px;
+}
+.panda-ui .p-progress {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--muted);
+  overflow: hidden;
+}
+.panda-ui .p-progress > div {
+  height: 100%;
+  background: var(--primary);
+  transition: width 0.3s;
+}
+.panda-ui .p-cam-empty {
+  gap: 8px;
+  align-content: center;
+}
+.panda-ui .p-spinner {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--muted);
+  border-top-color: var(--primary);
+  animation: panda-spin 0.8s linear infinite;
+  justify-self: center;
+}
+@keyframes panda-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.panda-ui select.p-input {
+  appearance: auto;
+  cursor: pointer;
+}
+.panda-ui select.p-input option {
+  background: var(--card);
+  color: var(--foreground);
+}
+.panda-ui .p-alert.warning {
+  background: var(--warning-soft);
+  color: var(--warning);
+}

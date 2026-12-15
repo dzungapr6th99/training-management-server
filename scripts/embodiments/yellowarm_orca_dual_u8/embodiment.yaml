@@ -1,0 +1,78 @@
+{
+  "id": "yellowarm_two_orca_u8_as5047p",
+  "version": 2,
+  "urdf": "YellowArm_Two_ORCA_U8.urdf",
+  "usd": "usd/YellowArm_Two_ORCA_U8_sim.usda",
+  "joint_groups": {
+    "left_arm": [
+      "left_yellowarm_joint1",
+      "left_yellowarm_joint2",
+      "left_yellowarm_joint3",
+      "left_yellowarm_joint4",
+      "left_yellowarm_joint5"
+    ],
+    "left_hand": [
+      "left_wrist",
+      "left_thumb_mcp",
+      "left_thumb_abd",
+      "left_thumb_pip",
+      "left_thumb_dip",
+      "left_index_abd",
+      "left_index_mcp",
+      "left_index_pip",
+      "left_middle_abd",
+      "left_middle_mcp",
+      "left_middle_pip",
+      "left_ring_abd",
+      "left_ring_mcp",
+      "left_ring_pip",
+      "left_pinky_abd",
+      "left_pinky_mcp",
+      "left_pinky_pip"
+    ],
+    "right_arm": [
+      "right_yellowarm_joint1",
+      "right_yellowarm_joint2",
+      "right_yellowarm_joint3",
+      "right_yellowarm_joint4",
+      "right_yellowarm_joint5"
+    ],
+    "right_hand": [
+      "right_wrist",
+      "right_thumb_mcp",
+      "right_thumb_abd",
+      "right_thumb_pip",
+      "right_thumb_dip",
+      "right_index_abd",
+      "right_index_mcp",
+      "right_index_pip",
+      "right_middle_abd",
+      "right_middle_mcp",
+      "right_middle_pip",
+      "right_ring_abd",
+      "right_ring_mcp",
+      "right_ring_pip",
+      "right_pinky_abd",
+      "right_pinky_mcp",
+      "right_pinky_pip"
+    ]
+  },
+  "action_spaces": {
+    "joint_full": {
+      "groups": [
+        "left_arm",
+        "left_hand",
+        "right_arm",
+        "right_hand"
+      ]
+    }
+  },
+  "control_hz": 25,
+  "limits": {
+    "from_urdf": true,
+    "vel_scale": 1.0
+  },
+  "angle_convention": "joint1..5 = CAD Q1..Q5 (rad); wrist = vendor ORCA v2 sign (wrist_sign_vs_cad_q6 in provenance.json mounts); CAD Q7 unused",
+  "arm_dof_per_side": 5,
+  "replaces": "yellowarm_two_orca_u8_as5047p STS3215Stretch tower; now forearm box STS3215VertCompact, wrist at the CAD J6"
+}

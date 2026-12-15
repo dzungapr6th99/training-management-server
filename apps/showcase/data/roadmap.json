@@ -1,0 +1,102 @@
+{
+ "note": "Sửa tay. Mốc và ngày theo lịch ban tổ chức (drafts/plan-6-tuan.md); giai đoạn theo kế hoạch Gate 2 → Gate 3 mục 1b. phase: tên giai đoạn trong phases mà mốc này thuộc về (giai đoạn không gắn mốc nào hiện ở cuối, là việc sau khóa học). status: done | current | next. sections: id các phần kết quả trong index.html đặt vào tab của mốc đó.",
+ "updated": "2026-11-23",
+ "milestones": [
+  {
+   "date": "15/11",
+   "title": "Gate 1",
+   "subtitle": "Chốt bài toán",
+   "status": "done",
+   "items": [
+    "Brief, PRD, wireframe và UI flow",
+    "Chuỗi kiểm tra trước khi thử robot thật (ADR-010)"
+   ]
+  },
+  {
+   "date": "22/11",
+   "title": "Gate 2",
+   "subtitle": "Chuỗi chạy hết một vòng",
+   "status": "done",
+   "items": [
+    "Huấn luyện trong app → kiểm tra tĩnh → kiểm tra độ bền → kiểm tra trên thiết bị (Jetson) → người duyệt",
+    "Chuỗi kiểm tra bắt được lỗi thật: 0/50 trên Jetson, sửa xong 47/50",
+    "Đã nộp 22/11 kèm video MVP"
+   ],
+   "sections": [
+    "s-data",
+    "s-sim",
+    "s-gate1",
+    "s-fr3",
+    "s-gate2",
+    "s-chat"
+   ],
+   "phase": "PoC"
+  },
+  {
+   "date": "29/11",
+   "title": "Gate 3",
+   "subtitle": "Sẵn sàng cho pilot",
+   "status": "current",
+   "items": [
+    "Tác vụ người bán hàng: chọn đúng món theo câu lệnh; gắp với lực phù hợp món là mục tiêu mở rộng",
+    "Dữ liệu mới sửa tận gốc lỗi phương sai 0 thay vì che",
+    "SmolVLA qua đủ chuỗi kiểm tra, suy luận ≤ 200 ms",
+    "App Training và Robot monitor có địa chỉ riêng, truy cập theo email (đã có)",
+    "Pilot với ít nhất 5 người dùng thật"
+   ],
+   "sections": [
+    "s-next"
+   ],
+   "phase": "Sẵn sàng pilot"
+  },
+  {
+   "date": "02–06/12",
+   "title": "Nộp đợt 1",
+   "subtitle": "Hồ sơ sơ bộ",
+   "status": "next",
+   "items": [
+    "Hồ sơ và bài trình bày với số liệu thật từ hệ thống"
+   ]
+  },
+  {
+   "date": "09–13/12",
+   "title": "Nộp đợt 2",
+   "subtitle": "Hoàn thiện sản phẩm",
+   "status": "next",
+   "items": [
+    "Sửa lỗi, độ bền, tài liệu"
+   ]
+  },
+  {
+   "date": "17/12",
+   "title": "Demo Day",
+   "subtitle": "Trình diễn",
+   "status": "next",
+   "items": [
+    "Demo cả chuỗi, từ dữ liệu tới robot"
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "name": "PoC",
+   "detail": "Chuỗi chạy hết trong sim trên robot của nhóm",
+   "status": "done"
+  },
+  {
+   "name": "Sẵn sàng pilot",
+   "detail": "SmolVLA qua chuỗi kiểm tra trên tác vụ người bán hàng; đăng nhập theo email đã có",
+   "status": "current"
+  },
+  {
+   "name": "Pilot",
+   "detail": "Một lab thật dùng trên robot và dữ liệu của họ, nhóm đi cùng",
+   "status": "next"
+  },
+  {
+   "name": "MVP",
+   "detail": "Nhiều lab tự dùng, không cần nhóm bên cạnh",
+   "status": "next"
+  }
+ ]
+}

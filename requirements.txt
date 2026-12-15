@@ -1,0 +1,39 @@
+# Core
+fastapi>=0.141.0
+uvicorn[standard]>=0.34.0
+pydantic>=2.13.0
+pydantic-settings>=2.7.0
+python-dotenv>=1.0.0
+# Training app (ADR-012): đọc parquet của dataset LeRobot (src/services/studio_episodes.py)
+pyarrow==26.0.0
+# Eval protocol (spec 003): bộ chèn nhiễu ảnh / trạng thái / hành động giữa sim và policy server (src/services/eval_proxy.py)
+numpy==2.3.5  # 2.3.x: bản mới nhất còn hỗ trợ Python 3.11 (CI, ADR-006); 2.4+ bỏ 3.11
+# Đăng nhập qua Cloudflare Access (AUTH_MODE=cloudflare): kiểm chữ ký JWT bằng khóa công khai của Cloudflare
+PyJWT[crypto]>=2.10,<3
+
+# AI / LangChain (pin floor theo phiên bản đã verify 2026-09 — xem cost-management.md về chọn model)
+langchain>=1.4.0
+langgraph>=1.2.0
+# Chọn provider theo model đội dùng (đủ cả 3 để học viên đổi model không đổi code flow):
+langchain-openai>=1.6.0        # GPT series
+langchain-anthropic>=1.7.0     # Claude series
+# langchain-google-genai>=4.4.0 # Gemini series (uncomment nếu dùng)
+
+# Database (Neon Postgres via DATABASE_URL)
+psycopg[binary]>=3.2.0
+# Đồng bộ mô tả robot & artifact qua Hugging Face Hub (ADR-020)
+huggingface_hub>=0.25.0
+# sqlalchemy>=2.0.0
+# alembic>=1.14.0
+
+# Vector Store (uncomment as needed)
+# chromadb>=0.5.0
+
+# Dev tools
+ruff==0.17.7
+pytest>=8.0.0
+pytest-asyncio>=0.24.0
+httpx>=0.28.0
+
+# Eval
+pyyaml>=6.0

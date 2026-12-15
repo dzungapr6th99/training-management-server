@@ -391,16 +391,16 @@ def phase_render(cfg, args):
     from isaacsim import SimulationApp
 
     app = SimulationApp({"headless": args.headless, "width": 1280, "height": 720})
+    import isaacsim.core.experimental.utils.stage as stage_utils
     import omni.timeline
     import omni.usd
-    import isaacsim.core.experimental.utils.stage as stage_utils
     from isaacsim.core.experimental.materials import OmniPbrMaterial
     from isaacsim.core.experimental.objects import Cube, DomeLight, GroundPlane
     from isaacsim.core.experimental.prims import Articulation, GeomPrim, RigidPrim
     from isaacsim.core.simulation_manager import SimulationManager
     from isaacsim.sensors.experimental.rtx import CameraSensor, RtxCamera
     from PIL import Image
-    from pxr import Gf, PhysxSchema, UsdGeom, UsdPhysics
+    from pxr import Gf, UsdGeom
 
     res = json.load(open(os.path.join(OUT, "reach_results.json"), encoding="utf-8"))
     cache = np.load(os.path.join(OUT, "reach_cache.npz"))
@@ -426,7 +426,7 @@ def phase_render(cfg, args):
 
     for m in mounts:
         r = res["best_per_mount"][m]
-        h, sep, gap = r["height"], r["separation"], r["gap"]
+        h, sep, _gap = r["height"], r["separation"], r["gap"]
         stage_utils.create_new_stage()
         SimulationManager.set_physics_dt(1.0 / 100.0)
         DomeLight("/World/Light").set_intensities(1200)

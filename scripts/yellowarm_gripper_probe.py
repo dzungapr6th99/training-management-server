@@ -5,16 +5,20 @@ import sys
 from isaacsim import SimulationApp
 
 app = SimulationApp({"headless": True})
+from pathlib import Path  # noqa: E402
+
+import isaacsim.core.experimental.utils.stage as stage_utils  # noqa: E402
 import numpy as np  # noqa: E402
 import omni.timeline  # noqa: E402
 import omni.usd  # noqa: E402
-import isaacsim.core.experimental.utils.stage as stage_utils  # noqa: E402
 from isaacsim.core.experimental.objects import DomeLight, GroundPlane  # noqa: E402
 from isaacsim.core.experimental.prims import Articulation, RigidPrim  # noqa: E402
 from isaacsim.sensors.experimental.rtx import CameraSensor, RtxCamera  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))  # app.config: paths from .env
+from app.config import YELLOWARM_USD as _USD  # noqa: E402
 from pxr import Gf, Usd, UsdGeom  # noqa: E402
 
-from mhh_paths import YELLOWARM_USD as _USD  # noqa: E402
 USD = _USD.as_posix()
 OUT = sys.argv[1]
 os.makedirs(OUT, exist_ok=True)

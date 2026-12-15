@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 320 200" fill="none">
+  <!-- Vòng 4 · Cảnh chưa từng thấy (OOD). Tám cảnh lạ (món, cách xếp, ánh sáng chưa có lúc huấn luyện) nằm sau khóa; khóa mở
+       một lần, các cảnh hiện ra lần lượt kèm dấu đạt / trượt, rồi khóa lại. Vòng 5.4s, tắt khi prefers-reduced-motion. -->
+  <style>
+    * { transform-box: fill-box; }
+    .veil { animation: veil 5.4s ease-in-out infinite; }
+    .shackle { animation: shackle 5.4s cubic-bezier(.45,0,.55,1) infinite; }
+    .lock { transform-origin: center; animation: lock 5.4s ease-in-out infinite; }
+    .m { opacity: 0; transform-origin: center; animation: m 5.4s ease-out infinite; }
+    .m2 { animation-delay: .15s; } .m3 { animation-delay: .3s; } .m4 { animation-delay: .45s; }
+    .m5 { animation-delay: .6s; } .m6 { animation-delay: .75s; } .m7 { animation-delay: .9s; } .m8 { animation-delay: 1.05s; }
+    @keyframes veil { 0%, 16% { opacity: .82; } 28%, 84% { opacity: 0; } 96%, 100% { opacity: .82; } }
+    @keyframes shackle { 0%, 8% { transform: translateY(0px); } 18%, 86% { transform: translateY(-6px); } 96%, 100% { transform: translateY(0px); } }
+    @keyframes lock { 0%, 16% { opacity: 1; transform: scale(1); } 28%, 84% { opacity: 0; transform: scale(.8); } 96%, 100% { opacity: 1; transform: scale(1); } }
+    @keyframes m { 0%, 30% { opacity: 0; transform: scale(.5); } 38%, 80% { opacity: 1; transform: scale(1); } 88%, 100% { opacity: 0; transform: scale(.6); } }
+    @media (prefers-reduced-motion: reduce) {
+      .veil, .lock { animation: none; opacity: 0; }
+      .shackle { animation: none; }
+      .m { animation: none; opacity: 1; }
+    }
+  </style>
+
+  <rect x="16" y="20" width="288" height="160" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.6"/>
+
+  <!-- Hàng 1 -->
+  <g>
+    <rect x="32" y="34" width="58" height="44" rx="5" fill="#0b1424"/>
+    <circle cx="50" cy="62" r="9" fill="#e07a5f"/><rect x="64" y="52" width="14" height="20" rx="2" fill="#4cab97"/>
+    <rect x="98" y="34" width="58" height="44" rx="5" fill="#13213a"/>
+    <path d="M112 72l10-18 10 18z" fill="#f2cc8f"/><rect x="136" y="60" width="12" height="12" rx="2" fill="#a78bfa"/>
+    <rect x="164" y="34" width="58" height="44" rx="5" fill="#0b1424"/>
+    <path d="M174 66l20-7 4 11-20 7z" fill="#4cab97"/><circle cx="206" cy="64" r="6" fill="#f2cc8f"/>
+    <rect x="230" y="34" width="58" height="44" rx="5" fill="#1f2a1a"/>
+    <rect x="242" y="48" width="10" height="24" rx="2" fill="#e07a5f"/><rect x="256" y="54" width="10" height="18" rx="2" fill="#e07a5f"/><rect x="270" y="50" width="10" height="22" rx="2" fill="#e07a5f"/>
+  </g>
+  <!-- Hàng 2 -->
+  <g>
+    <rect x="32" y="86" width="58" height="44" rx="5" fill="#13213a"/>
+    <rect x="42" y="104" width="38" height="18" rx="3" fill="#94a3b8"/><circle cx="61" cy="100" r="5" fill="#4cab97"/>
+    <rect x="98" y="86" width="58" height="44" rx="5" fill="#0b1424"/>
+    <circle cx="116" cy="112" r="8" fill="#a78bfa"/><circle cx="136" cy="114" r="6" fill="#f2cc8f"/>
+    <rect x="164" y="86" width="58" height="44" rx="5" fill="#2a1f14"/>
+    <rect x="176" y="98" width="16" height="26" rx="3" fill="#4cab97"/><path d="M200 124l8-20 8 20z" fill="#e07a5f"/>
+    <rect x="230" y="86" width="58" height="44" rx="5" fill="#0b1424"/>
+    <path d="M241 108l39 6-2 12-39-6z" fill="#f2cc8f"/>
+  </g>
+
+  <!-- Dấu đạt / trượt -->
+  <g font-family="-apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="9" font-weight="800" text-anchor="middle">
+    <g class="m m1"><circle cx="84" cy="40" r="6" fill="#4cab97"/><path d="M81 40l2 2 4-4" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g class="m m2"><circle cx="150" cy="40" r="6" fill="#4cab97"/><path d="M147 40l2 2 4-4" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g class="m m3"><circle cx="216" cy="40" r="6" fill="#e07a5f"/><path d="M213.5 37.5l5 5M218.5 37.5l-5 5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></g>
+    <g class="m m4"><circle cx="282" cy="40" r="6" fill="#4cab97"/><path d="M279 40l2 2 4-4" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g class="m m5"><circle cx="84" cy="92" r="6" fill="#4cab97"/><path d="M81 92l2 2 4-4" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g class="m m6"><circle cx="150" cy="92" r="6" fill="#e07a5f"/><path d="M147.5 89.5l5 5M152.5 89.5l-5 5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></g>
+    <g class="m m7"><circle cx="216" cy="92" r="6" fill="#4cab97"/><path d="M213 92l2 2 4-4" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g class="m m8"><circle cx="282" cy="92" r="6" fill="#4cab97"/><path d="M279 92l2 2 4-4" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g>
+  </g>
+
+  <!-- Màn che + khóa -->
+  <rect class="veil" x="28" y="30" width="264" height="104" rx="8" fill="#e2e8f0"/>
+  <g class="lock">
+    <path class="shackle" d="M152 74v-8a8 8 0 0 1 16 0v8" stroke="#475569" stroke-width="3" stroke-linecap="round"/>
+    <rect x="146" y="72" width="28" height="22" rx="4" fill="#475569"/>
+    <circle cx="160" cy="82" r="2.6" fill="#e2e8f0"/><rect x="159" y="83" width="2" height="5" rx="1" fill="#e2e8f0"/>
+  </g>
+
+  <text x="160" y="152" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#1e293b">Cảnh chưa từng thấy lúc huấn luyện</text>
+  <text x="160" y="168" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="9" font-weight="600" fill="#94a3b8">Bộ test khóa · chỉ mở một lần</text>
+</svg>

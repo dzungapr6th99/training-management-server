@@ -55,10 +55,10 @@ from isaacsim import SimulationApp  # noqa: E402
 
 simulation_app = SimulationApp({"headless": args.headless, "width": 1280, "height": 720})
 
+import isaacsim.core.experimental.utils.stage as stage_utils  # noqa: E402
 import numpy as np  # noqa: E402
 import omni.timeline  # noqa: E402
 import omni.usd  # noqa: E402
-import isaacsim.core.experimental.utils.stage as stage_utils  # noqa: E402
 from isaacsim.core.experimental.materials import OmniPbrMaterial, RigidBodyMaterial  # noqa: E402
 from isaacsim.core.experimental.objects import Cube, DomeLight, GroundPlane  # noqa: E402
 from isaacsim.core.experimental.prims import Articulation, GeomPrim, RigidPrim  # noqa: E402
@@ -68,9 +68,12 @@ from pxr import Gf, UsdGeom  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+from pathlib import Path  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))  # app.config: paths from .env
+from app.config import YELLOWARM_USD as _USD  # noqa: E402
 from wire import HOST, recv_msg, send_msg  # noqa: E402
 
-from mhh_paths import YELLOWARM_USD as _USD  # noqa: E402
 USD = _USD.as_posix()
 ROBOT = "/World/yellowarm"
 ARM = [f"yellowarm_joint{i}" for i in range(1, 8)]

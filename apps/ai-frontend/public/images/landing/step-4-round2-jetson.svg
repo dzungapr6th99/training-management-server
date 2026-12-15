@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 320 200" fill="none">
+  <!-- Bước 4 · Vòng 2: nhiễu và thiết bị. Chuyển động (vòng 4.8s, cùng nhịp):
+       - Trái: cùng ô kệ nhưng bị nhiễu: một tấm che trượt qua món giữa, ánh sáng ấm đổi cường độ, hàng hơi lệch.
+       - Giữa: mũi tên có vạch chạy sang Jetson.
+       - Phải: Jetson Orin, đèn nháy khi chạy, kim đồng hồ đo độ trễ dừng ở vùng nhanh (độ trễ cả vòng trong ngưỡng của bundle, ADR-026).
+       Tắt khi bật prefers-reduced-motion. Nền sáng, cùng kiểu với step-2, step-3, step-5. -->
+  <style>
+    * { transform-box: fill-box; }
+    .occ { animation: occ 4.8s cubic-bezier(.45,0,.55,1) infinite; }
+    .light { animation: light 4.8s ease-in-out infinite; }
+    .shift { animation: shift 4.8s ease-in-out infinite; }
+    .flow { stroke-dasharray: 3 4; animation: flow .9s linear infinite; }
+    .led { animation: led 1.2s steps(1) infinite; }
+    .led2 { animation: led 1.2s steps(1) .6s infinite; }
+    .needle { transform-origin: 50% 100%; animation: needle 4.8s cubic-bezier(.34,1.3,.64,1) infinite; }
+    .ms { animation: ms 4.8s ease-out infinite; }
+
+    @keyframes occ {
+      0%, 10% { transform: translateX(-64px); }
+      34%, 62% { transform: translateX(0px); }
+      86%, 100% { transform: translateX(-64px); }
+    }
+    @keyframes light {
+      0%, 100% { opacity: .06; }
+      45% { opacity: .32; }
+      70% { opacity: .12; }
+    }
+    @keyframes shift {
+      0%, 20% { transform: translateX(0px) rotate(0deg); }
+      40%, 70% { transform: translateX(3px) rotate(-3deg); }
+      90%, 100% { transform: translateX(0px) rotate(0deg); }
+    }
+    @keyframes flow { to { stroke-dashoffset: -7; } }
+    @keyframes led { 0% { opacity: 1; } 50% { opacity: .25; } }
+    @keyframes needle {
+      0%, 12% { transform: rotate(-80deg); }
+      40%, 82% { transform: rotate(-48deg); }
+      100% { transform: rotate(-80deg); }
+    }
+    @keyframes ms {
+      0%, 30% { opacity: 0; }
+      44%, 84% { opacity: 1; }
+      96%, 100% { opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .occ { animation: none; transform: translateX(0px); }
+      .light, .shift, .flow, .led, .led2 { animation: none; }
+      .needle { animation: none; transform: rotate(-48deg); }
+      .ms { animation: none; opacity: 1; }
+    }
+  </style>
+
+  <defs>
+    <clipPath id="win"><rect x="30" y="40" width="112" height="70" rx="6"/></clipPath>
+  </defs>
+
+  <!-- ===== THẺ TRÁI: CẢNH BỊ NHIỄU ===== -->
+  <rect x="16" y="24" width="140" height="152" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.6"/>
+
+  <!-- Ô kệ tối -->
+  <rect x="30" y="40" width="112" height="70" rx="6" fill="#0b1424" stroke="#475569" stroke-width="1.5"/>
+  <g clip-path="url(#win)">
+    <line x1="30" y1="102" x2="142" y2="102" stroke="#1e293b" stroke-width="2"/>
+    <!-- Hàng hơi lệch -->
+    <g class="shift">
+      <rect x="44" y="70" width="20" height="32" rx="3" fill="#4cab97"/>
+      <rect x="50" y="66" width="8" height="4" rx="1" fill="#3b8d7c"/>
+      <rect x="72" y="62" width="22" height="40" rx="3" fill="#e07a5f"/>
+      <line x1="72" y1="71" x2="94" y2="71" stroke="#c8644a" stroke-width="1.5"/>
+      <rect x="102" y="76" width="22" height="26" rx="3" fill="#f2cc8f"/>
+    </g>
+    <!-- Ánh sáng đổi -->
+    <rect class="light" x="30" y="40" width="112" height="70" fill="#f5b942"/>
+    <!-- Tấm che trượt qua -->
+    <g class="occ">
+      <rect x="66" y="50" width="38" height="60" rx="4" fill="#94a3b8" opacity=".92"/>
+      <line x1="72" y1="58" x2="98" y2="58" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/>
+    </g>
+  </g>
+
+  <!-- Ba loại nhiễu -->
+  <g font-family="-apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="8.5" font-weight="600" fill="#475569">
+    <rect x="30" y="120" width="32" height="16" rx="8" fill="#e2e8f0"/>
+    <text x="46" y="131" text-anchor="middle">Che</text>
+    <rect x="66" y="120" width="34" height="16" rx="8" fill="#e2e8f0"/>
+    <text x="83" y="131" text-anchor="middle">Lệch</text>
+    <rect x="104" y="120" width="38" height="16" rx="8" fill="#e2e8f0"/>
+    <text x="123" y="131" text-anchor="middle">Đổi sáng</text>
+  </g>
+  <text x="86" y="160" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#475569">Cảnh có nhiễu</text>
+
+  <!-- ===== MŨI TÊN ===== -->
+  <line class="flow" x1="160" y1="100" x2="176" y2="100" stroke="#c9862f" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M172 95l5 5-5 5" stroke="#c9862f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- ===== THẺ PHẢI: JETSON ORIN ===== -->
+  <rect x="182" y="24" width="122" height="152" rx="12" fill="#f8fafc" stroke="#c9862f" stroke-width="1.8"/>
+
+  <!-- Bo mạch -->
+  <rect x="200" y="38" width="86" height="50" rx="6" fill="#ffffff" stroke="#64748b" stroke-width="1.6"/>
+  <g stroke="#cbd5e1" stroke-width="1.4" stroke-linecap="round">
+    <line x1="208" y1="46" x2="208" y2="80"/><line x1="214" y1="46" x2="214" y2="80"/><line x1="220" y1="46" x2="220" y2="80"/>
+    <line x1="226" y1="46" x2="226" y2="80"/><line x1="232" y1="46" x2="232" y2="80"/>
+  </g>
+  <rect x="244" y="50" width="26" height="26" rx="4" fill="#e6f4f1" stroke="#4cab97" stroke-width="1.6"/>
+  <rect x="251" y="57" width="12" height="12" rx="2" fill="#4cab97"/>
+  <circle class="led" cx="278" cy="46" r="2.4" fill="#4cab97"/>
+  <circle class="led2" cx="278" cy="54" r="2.4" fill="#c9862f"/>
+
+  <!-- Đồng hồ độ trễ: trái = nhanh (xanh), phải = chậm (xám) -->
+  <path d="M215 132a28 28 0 0 1 56 0" stroke="#e2e8f0" stroke-width="7" stroke-linecap="round"/>
+  <path d="M215 132a28 28 0 0 1 22-27.3" stroke="#4cab97" stroke-width="7" stroke-linecap="round"/>
+  <g class="needle">
+    <line x1="243" y1="132" x2="243" y2="110" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round"/>
+  </g>
+  <circle cx="243" cy="132" r="3.4" fill="#1e293b"/>
+  <text class="ms" x="243" y="148" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="9" font-weight="700" fill="#3b8d7c">p95 trong ngưỡng</text>
+  <text x="243" y="164" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#1e293b">Jetson · độ trễ</text>
+</svg>

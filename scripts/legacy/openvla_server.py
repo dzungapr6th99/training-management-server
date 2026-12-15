@@ -7,8 +7,8 @@ It uses a single camera (--camera, picked by name from the client's cam_names).
 """
 
 import argparse
-import sys
 import socket
+import sys
 import time
 from pathlib import Path
 

@@ -1,0 +1,158 @@
+{
+  "id": "yellowarm_two_orca_v1",
+  "version": 3,
+  "urdf": "YellowArm_Two_ORCA.urdf",
+  "usd": "usd/YellowArm_Two_ORCA_sim.usda",
+  "joint_groups": {
+    "left_arm": [
+      "left_yellowarm_joint1",
+      "left_yellowarm_joint2",
+      "left_yellowarm_joint3",
+      "left_yellowarm_joint4",
+      "left_yellowarm_joint5",
+      "left_yellowarm_joint6",
+      "left_yellowarm_joint7"
+    ],
+    "left_hand": [
+      "left_wrist",
+      "left_thumb_mcp",
+      "left_thumb_abd",
+      "left_thumb_pip",
+      "left_thumb_dip",
+      "left_index_abd",
+      "left_index_mcp",
+      "left_index_pip",
+      "left_middle_abd",
+      "left_middle_mcp",
+      "left_middle_pip",
+      "left_ring_abd",
+      "left_ring_mcp",
+      "left_ring_pip",
+      "left_pinky_abd",
+      "left_pinky_mcp",
+      "left_pinky_pip"
+    ],
+    "right_arm": [
+      "right_yellowarm_joint1",
+      "right_yellowarm_joint2",
+      "right_yellowarm_joint3",
+      "right_yellowarm_joint4",
+      "right_yellowarm_joint5",
+      "right_yellowarm_joint6",
+      "right_yellowarm_joint7"
+    ],
+    "right_hand": [
+      "right_wrist",
+      "right_thumb_mcp",
+      "right_thumb_abd",
+      "right_thumb_pip",
+      "right_thumb_dip",
+      "right_index_abd",
+      "right_index_mcp",
+      "right_index_pip",
+      "right_middle_abd",
+      "right_middle_mcp",
+      "right_middle_pip",
+      "right_ring_abd",
+      "right_ring_mcp",
+      "right_ring_pip",
+      "right_pinky_abd",
+      "right_pinky_mcp",
+      "right_pinky_pip"
+    ]
+  },
+  "action_spaces": {
+    "joint_full": {
+      "groups": [
+        "left_arm",
+        "left_hand",
+        "right_arm",
+        "right_hand"
+      ]
+    }
+  },
+  "cameras": {},
+  "control_hz": 25,
+  "limits": {
+    "from_urdf": true,
+    "vel_scale": 1.0
+  },
+  "angle_convention": "arm q equals reference CAD Q (radians); source q = exported q + source_angle_offsets_rad; hands use source URDF",
+  "source_angle_offsets_rad": {
+    "left_yellowarm_joint1": 1.57079,
+    "left_yellowarm_joint2": -6.326794896932723e-06,
+    "left_yellowarm_joint3": 0.0,
+    "left_yellowarm_joint4": 0.0,
+    "left_yellowarm_joint5": 0.0,
+    "left_yellowarm_joint6": 0.0,
+    "left_yellowarm_joint7": 1.57079,
+    "right_yellowarm_joint1": 1.57079,
+    "right_yellowarm_joint2": -6.3267948969327224e-06,
+    "right_yellowarm_joint3": 0.0,
+    "right_yellowarm_joint4": 0.0,
+    "right_yellowarm_joint5": 0.0,
+    "right_yellowarm_joint6": 0.0,
+    "right_yellowarm_joint7": 1.57079
+  },
+  "usd_note": "imported asset usd/YellowArm_Two_ORCA/ + physics overlay from training-management-server/scripts/dual_orca_bake.py (dual_orca_rig.py)",
+  "front_axis": "+Y in simulation (sim_overrides): thumbs point +Y at home like a human facing +Y; left arm at -X, right at +X; base frame dual_base. URDF-source J1 limits only allow -Y (v1 data, front -Y).",
+  "synergy_spaces": {
+    "arm_synergy_v1": {
+      "names": [
+        "left_yellowarm_joint1",
+        "left_yellowarm_joint2",
+        "left_yellowarm_joint3",
+        "left_yellowarm_joint4",
+        "left_yellowarm_joint5",
+        "left_yellowarm_joint6",
+        "left_yellowarm_joint7",
+        "left_wrist",
+        "left_grasp",
+        "right_yellowarm_joint1",
+        "right_yellowarm_joint2",
+        "right_yellowarm_joint3",
+        "right_yellowarm_joint4",
+        "right_yellowarm_joint5",
+        "right_yellowarm_joint6",
+        "right_yellowarm_joint7",
+        "right_wrist",
+        "right_grasp"
+      ],
+      "grasp": "power_v1 in training-management-server/scripts/dual_orca_kin.py: 0 open, 0.5 thumb pre-shaped, 1 closed (16 hand joints)",
+      "used_by": "training-management-server/scripts/dual_orca_pick_sim.py (state and action, 18-D)"
+    }
+  },
+  "sim_overrides": {
+    "note": "Simulation-only changes on top of the URDF (URDF untouched). Approved by Dung 2026-11-04: motors are free to choose (URDF efforts were placeholders), arm strength like an industrial arm of the same size (payload < 10 kg); the robot must face +Y and move like the NVIDIA GR1 demo. J1 (shoulder flexion, + = forward/up toward +Y): human-like range -1.0 (57 deg extension behind the body) .. 4.0 (229 deg, forward and over the head); CAD Home (J1 = 0, arm hanging) is inside. The URDF source range was -6.14..-0.14 (352 deg, stop 8 deg in front of the hanging arm). Hardware J1 limits are still unconfirmed (tasks/URDF_CAD_JOINT_MAPPING.md).",
+    "since": "2026-11-04",
+    "joint_limits_rad": {
+      "left_yellowarm_joint1": [
+        -1.0,
+        4.0
+      ],
+      "right_yellowarm_joint1": [
+        -1.0,
+        4.0
+      ]
+    },
+    "effort_nm": {
+      "left_yellowarm_joint1": 330.0,
+      "left_yellowarm_joint2": 330.0,
+      "left_yellowarm_joint3": 150.0,
+      "left_yellowarm_joint4": 150.0,
+      "left_yellowarm_joint5": 56.0,
+      "left_yellowarm_joint6": 56.0,
+      "left_yellowarm_joint7": 56.0,
+      "right_yellowarm_joint1": 330.0,
+      "right_yellowarm_joint2": 330.0,
+      "right_yellowarm_joint3": 150.0,
+      "right_yellowarm_joint4": 150.0,
+      "right_yellowarm_joint5": 56.0,
+      "right_yellowarm_joint6": 56.0,
+      "right_yellowarm_joint7": 56.0
+    },
+    "effort_source": "UR10e-class joint torques (base/shoulder 330, elbow 150, wrists 56 Nm), 10 kg payload class",
+    "hand_max_torque_nm": 1.86,
+    "hand_max_torque_source": "Dung 2026-11-04: ORCA finger servos 19 kg*cm stall = 1.86 N*m; assumes 1:1 tendon transmission (spool/joint pulley radii not given). ORCA MJCF forcerange was 1 N*m."
+  }
+}

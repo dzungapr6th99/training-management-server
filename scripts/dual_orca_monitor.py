@@ -15,15 +15,22 @@ import argparse
 import json
 import re
 import subprocess
+import sys  # noqa: E402
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from mhh_paths import ROOT
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))  # app.config: paths from .env
+from app.config import (  # noqa: E402
+    LOGS,
+    OUTPUTS,
+    RAW,
+    ROOT,  # noqa: E402
+)
+from app.config import RESULTS as RES
 
-LOGS, RAW, RES = ROOT / "logs", ROOT / "datasets" / "raw", ROOT / "results"
 LIVE = LOGS / "live"
 REVIEW = LOGS / "dual_orca_review"
 PAGE = Path(__file__).with_name("dual_orca_monitor_page.html")
@@ -79,7 +86,7 @@ def train_info(st):
         pts.append([num(m.group(1)), float(m.group(2))])
     prog = re.findall(r"Training:\s+\d+%\|[^|]*\|\s*(\d+)/(\d+) \[([^<\]]*)<([^,\]]*),\s*([0-9.]+)\s*step/s", txt)
     last = prog[-1] if prog else None
-    ck = ROOT / "outputs" / f"act_dual_orca_pick_{st}" / "checkpoints"
+    ck = OUTPUTS / f"act_dual_orca_pick_{st}" / "checkpoints"
     return {"log": p.name, "points": pts[-400:], "age_s": round(time.time() - p.stat().st_mtime, 1),
             "step": int(last[0]) if last else None, "total": int(last[1]) if last else None,
             "elapsed": last[2] if last else None, "eta": last[3] if last else None,

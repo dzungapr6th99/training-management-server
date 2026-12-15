@@ -6,11 +6,14 @@ YellowArm+ORCA robot. Everything (sim, dataset, policy server, robot-agent) must
 from __future__ import annotations
 
 import json
+import sys  # noqa: E402
 import xml.etree.ElementTree as ET
+from pathlib import Path  # noqa: E402
 
 import numpy as np
 
-from mhh_paths import DUAL_EMBODIMENT, DUAL_URDF
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))  # app.config: paths from .env
+from app.config import DUAL_EMBODIMENT  # noqa: E402
 
 
 class Embodiment:
@@ -22,7 +25,7 @@ class Embodiment:
         self.groups = self.spec["joint_groups"]
         self.offsets = self.spec.get("source_angle_offsets_rad", {})
         self.urdf = path.parent / self.spec["urdf"]
-        self.urdf_limits = self._parse_limits()  # as written in the URDF
+        self.urdf_limits = self._parse_limits()  # as written in the URDF (+ joint_aliases, limits.explicit)
         self.overrides = self.spec.get("sim_overrides", {})
         self.limits = self._apply_overrides(self.urdf_limits)  # what the simulation uses (URDF + sim_overrides)
 
@@ -33,6 +36,14 @@ class Embodiment:
                 l = j.find("limit")
                 out[j.get("name")] = dict(lower=float(l.get("lower", -np.inf)), upper=float(l.get("upper", np.inf)),
                                           effort=float(l.get("effort", 0)), velocity=float(l.get("velocity", 0)))
+        # joint_aliases {name: urdf_name}: the dataset / sim names a URDF joint differently (Franka: fr3_joint1 is the
+        # URDF's panda_joint1). limits.explicit {name: {lower, upper, velocity, effort?}}: limits that are not in the
+        # URDF (a virtual joint such as the gripper width) or differ from it (FR3 limits on a Panda URDF).
+        for name, urdf_name in self.spec.get("joint_aliases", {}).items():
+            out[name] = dict(out[urdf_name])
+        for name, lim in self.spec.get("limits", {}).get("explicit", {}).items():
+            row = out.setdefault(name, dict(lower=-np.inf, upper=np.inf, effort=0.0, velocity=0.0))
+            row.update({k: float(v) for k, v in lim.items() if k in ("lower", "upper", "effort", "velocity")})
         return out
 
     def _apply_overrides(self, lim):

@@ -1,0 +1,21 @@
+# Hook chỉ chạy khi commit có file thay đổi trong workspace Rust (bộ lọc `files`).
+# Script tự tìm gốc workspace theo vị trí của chính nó nên chạy được từ gốc repo.
+repos:
+  - repo: local
+    hooks:
+      - id: robot-monitor-layout
+        name: Robot monitor crate layout and dependencies
+        entry: python apps/Robot/Robot-Agent-Monitor-Rust/.github/scripts/check_architecture.py
+        language: python
+        pass_filenames: false
+        files: ^apps/Robot/Robot-Agent-Monitor-Rust/
+
+      - id: robot-monitor-traits
+        name: Robot monitor struct traits and trait placement
+        entry: python apps/Robot/Robot-Agent-Monitor-Rust/.github/scripts/check_traits.py
+        language: python
+        additional_dependencies:
+          - tree-sitter==0.25.2
+          - tree-sitter-rust==0.24.2
+        pass_filenames: false
+        files: ^apps/Robot/Robot-Agent-Monitor-Rust/

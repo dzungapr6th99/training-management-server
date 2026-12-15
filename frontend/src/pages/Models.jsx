@@ -1,12 +1,14 @@
 import React from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { api, bytes, ci, pct, useApi } from '../api.js'
+import ExportBundleModal from '../ExportBundleModal.jsx'
 import { Confirm, Field, Modal, wide } from '../forms.jsx'
 import { Badge, KV, Load, ModelBadge, Page, Status, Table } from '../ui.jsx'
 
 const STATUSES = [['final', 'cuối'], ['intermediate', 'trung gian'], ['custom', 'tự đăng ký'], ['archived', 'lưu trữ']]
 const post = (path, body, method = 'POST') => api(path, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
 const label = (m) => m.name || m.id
+const modelZipUrl = (id, full = false) => `/api/model-download?id=${encodeURIComponent(id)}${full ? '&include_optimizer=true' : ''}`
 
 /** Register a model folder (a LeRobot pretrained_model directory) or edit an existing entry. */
 function ModelForm({ model, onClose, onSaved }) {
@@ -69,6 +71,7 @@ export default function Models() {
   const st = useApi(`/models?only_final=${onlyFinal}&include_hidden=${showHidden}`)
   const nav = useNavigate()
   const [adding, setAdding] = React.useState(false)
+  const [exportModel, setExportModel] = React.useState(null)
   const restore = async (id) => { await api(`/model-restore?id=${encodeURIComponent(id)}`, { method: 'POST' }); st.reload() }
   return (
     <Page title="Models" sub="Mỗi checkpoint trong outputs/ và các model bạn đăng ký thêm. Mở một model để sửa, xóa hoặc chọn cho robot."
@@ -88,10 +91,18 @@ export default function Models() {
           { h: 'Dung lượng', n: true, r: (m) => bytes(m.size_bytes) },
           { h: 'Eval', n: true, r: (m) => m.n_evals },
           { h: 'Đang dùng cho', r: (m) => (m.assigned_to.length ? m.assigned_to.map((r) => <Badge key={r} kind="info">{r}</Badge>) : <span className="muted">—</span>) },
-          { h: '', r: (m) => (m.hidden ? <button className="btn sm" onClick={(e) => { e.stopPropagation(); restore(m.id) }}>Khôi phục</button> : null) },
+          { h: '', r: (m) => (
+            <span style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }} onClick={(e) => e.stopPropagation()}>
+              <button className="btn sm primary" onClick={() => setExportModel(m)} title="Export ONNX Bundle Schema 3 (.zip) cho Robot Agent Monitor">
+                📦 Export Bundle
+              </button>
+              {m.hidden ? <button className="btn sm" onClick={() => restore(m.id)}>Khôi phục</button> : null}
+            </span>
+          ) },
         ]} />
       )}</Load>
       {adding && <ModelForm onClose={() => setAdding(false)} onSaved={(id) => nav(`/model?id=${encodeURIComponent(id)}`)} />}
+      {exportModel && <ExportBundleModal model={exportModel} onClose={() => setExportModel(null)} />}
     </Page>
   )
 }
@@ -103,6 +114,7 @@ export function ModelDetail() {
   const st = useApi(`/model-detail?id=${encodeURIComponent(id)}`)
   const [editing, setEditing] = React.useState(false)
   const [deleting, setDeleting] = React.useState(false)
+  const [exporting, setExporting] = React.useState(false)
   const [busy, setBusy] = React.useState(false)
   const [err, setErr] = React.useState(null)
   const [msg, setMsg] = React.useState(null)
@@ -119,11 +131,22 @@ export function ModelDetail() {
   return (
     <Load state={st}>{({ model: m, evals, run, robots, assigned_to }) => (
       <Page crumb={<Link to="/models">Models</Link>} title={label(m)} sub={m.notes}
-        actions={m.hidden ? <Badge kind="warn">đã xóa</Badge> : (
-          <div style={{ display: 'flex', gap: 8 }}>
-            <button className="btn" onClick={() => setEditing(true)}>Sửa</button>
-            <button className="btn" style={{ color: 'var(--bad)' }} onClick={() => setDeleting(true)}>Xóa</button>
-          </div>)}>
+        actions={
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+            <button className="btn primary" onClick={() => setExporting(true)} title="Export gói ONNX Bundle Schema 3 (.zip) rồi tải xuống nạp vào Robot Agent Monitor">
+              📦 Export Bundle
+            </button>
+            <a className="btn" href={modelZipUrl(m.id)} download title="Tải checkpoint PyTorch thô (.safetensors, chưa chuyển sang ONNX)">
+              ⬇ Checkpoint thô
+            </a>
+            {m.hidden ? <Badge kind="warn">đã xóa</Badge> : (
+              <>
+                <button className="btn" onClick={() => setEditing(true)}>Sửa</button>
+                <button className="btn" style={{ color: 'var(--bad)' }} onClick={() => setDeleting(true)}>Xóa</button>
+              </>
+            )}
+          </div>
+        }>
         <div className="panel">
           <KV items={[
             ['ID', <code>{m.id}</code>],
@@ -160,6 +183,7 @@ export function ModelDetail() {
         ]} />
 
         {editing && <ModelForm model={m} onClose={() => setEditing(false)} onSaved={() => { setEditing(false); st.reload() }} />}
+        {exporting && <ExportBundleModal model={m} onClose={() => setExporting(false)} />}
         {deleting && (
           <Confirm title={`Xóa model "${label(m)}"?`} danger confirmText="Xóa model" busy={busy} error={err} onConfirm={remove} onClose={() => setDeleting(false)}>
             <p style={{ marginTop: 0 }}>

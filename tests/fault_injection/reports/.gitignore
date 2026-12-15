@@ -1,0 +1,5 @@
+# Kết quả chạy thử là của từng máy: không commit. Chỉ giữ báo cáo hướng dẫn.
+*
+!.gitignore
+!report.md
+!demo-summary.md

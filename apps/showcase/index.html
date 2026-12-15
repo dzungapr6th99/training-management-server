@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GraspTransfer</title>
+  <meta name="description" content="Policy gắp vật đạt 48/50 trong sim nhưng 0/50 khi lên Jetson. Chuỗi kiểm tra của GraspTransfer bắt lỗi đó trước khi thử robot thật.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <button class="sb-toggle" id="sb-toggle" type="button" aria-controls="sidebar" aria-expanded="false">☰ Mục lục</button>
+  <div class="sb-backdrop" id="sb-backdrop" hidden></div>
+  <aside class="sidebar" id="sidebar" aria-label="Mục lục">
+    <a class="sb-brand" href="#top">GraspTransfer</a>
+    <p class="sb-tag">Nhóm P-005 · AI20K</p>
+    <nav id="toc">
+      <ul class="sb-list">
+        <li><a href="#s-apps" data-target="s-apps">Dùng thử</a></li>
+        <li><a href="#s-video" data-target="s-video">Video MVP</a></li>
+        <li><a href="#s-flow" data-target="s-flow">Quy trình đánh giá</a></li>
+        <li class="sb-group">
+          <a href="#s-roadmap" data-target="s-roadmap">Lộ trình</a>
+          <ul class="sb-sub" id="toc-ms"></ul>
+        </li>
+      </ul>
+    </nav>
+  </aside>
+  <header class="hero" id="top">
+    <div class="wrap">
+      <p class="eyebrow">Nhóm P-005 · AI20K Build Phase</p>
+      <h1>GraspTransfer</h1>
+      <p class="lede">
+        Một policy gắp vật học từ dữ liệu sim: loss giảm đẹp, thử trong sim được 48/50. Đưa đúng model đó lên Jetson thì
+        <strong>0/50</strong>. GraspTransfer huấn luyện policy và cho nó qua một chuỗi kiểm tra để bắt loại lỗi này
+        trước khi thử trên robot thật.
+      </p>
+      <div class="headline" id="headline" aria-live="polite"></div>
+
+    </div>
+  </header>
+
+  <main class="wrap" id="main">
+    <section id="s-apps" class="apps" aria-labelledby="apps-title">
+      <h2 id="apps-title">Dùng thử</h2>
+      <div class="app-cards">
+        <a class="app-card" href="https://c5-app-t005-training.ngoclong.dev" target="_blank" rel="noopener">
+          <span class="app-name">Training</span>
+          <span class="app-desc">Huấn luyện policy, đánh giá trong sim, kiểm tra tĩnh, kiểm tra độ bền và bước duyệt của Reviewer.</span>
+          <span class="app-url">c5-app-t005-training.ngoclong.dev</span>
+        </a>
+        <a class="app-card" href="https://c5-t005-monitor.ngoclong.dev" target="_blank" rel="noopener">
+          <span class="app-name">Robot monitor</span>
+          <span class="app-desc">Theo dõi robot: chat giao lệnh, camera của robot, model chạy trên Jetson với cánh tay trong sim.</span>
+          <span class="app-url">c5-t005-monitor.ngoclong.dev</span>
+        </a>
+      </div>
+      <p class="note app-access">Chỉ tài khoản email đã được cấp quyền mới vào được. Muốn dùng thử, gửi email tới
+        <a class="mono" href="mailto:26ai.longpn@vinuni.edu.vn?subject=GraspTransfer%20-%20xin%20quy%E1%BB%81n%20truy%20c%E1%BA%ADp">26ai.longpn@vinuni.edu.vn</a>
+        để được cấp quyền.</p>
+    </section>
+
+    <section id="s-video" class="mvp-video" aria-labelledby="video-title">
+      <h2 id="video-title">Video MVP</h2>
+      <div class="video-embed">
+        <iframe src="https://www.youtube.com/embed/dhALYWFZhEM" title="GraspTransfer: video MVP" loading="lazy"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      </div>
+      <p class="note">Không xem được? <a href="https://youtu.be/dhALYWFZhEM">Mở trên YouTube</a>.</p>
+    </section>
+
+    <section id="s-flow" class="flow-sec" aria-labelledby="flow-title">
+      <h2 id="flow-title">Quy trình đánh giá</h2>
+      <p class="intro">
+        Loss đẹp và thử trong sim đạt chưa đủ để tin một policy. Mỗi checkpoint đi qua các bước dưới đây, rẻ trước, đắt
+        sau; không qua bước trước thì không sang bước sau.
+      </p>
+      <ol class="flow">
+        <li class="step">
+          <span class="step-no">1</span>
+          <h3>Huấn luyện</h3>
+          <p class="what">Train ACT hoặc SmolVLA trong app; chạy thử trước để ước lượng, quá 24 GPU-giờ thì chặn.</p>
+          <p class="found"><span>Ví dụ</span> ACT 30k bước: 1,2 giờ; thử trong sim 48/50.</p>
+        </li>
+        <li class="step">
+          <span class="step-no">2</span>
+          <h3>Kiểm tra tĩnh · không cần sim</h3>
+          <p class="what">Đọc checkpoint, dataset và mô tả robot trong vài giây: thống kê chuẩn hóa, quy ước khớp, khớp
+            model với robot, độ phân giải ảnh, chiều state không đổi.</p>
+          <p class="found"><span>Đã bắt</span> 9 chiều state tay trái có độ lệch chuẩn bằng 0.</p>
+        </li>
+        <li class="step">
+          <span class="step-no">3</span>
+          <h3>Kiểm tra độ bền · sim có nhiễu</h3>
+          <p class="what">Chạy lại cùng các vị trí khối với nhiễu ảnh, action và encoder; so từng cặp với lần chạy chuẩn.</p>
+          <p class="found"><span>Đã bắt</span> nhiễu encoder rất nhỏ: 0/20; sửa xong 19/20.</p>
+        </li>
+        <li class="step">
+          <span class="step-no">4</span>
+          <h3>Kiểm tra trên thiết bị · Jetson</h3>
+          <p class="what">Sim chạy trên máy chủ, Jetson chạy đúng bản model sẽ triển khai (ONNX). Đạt khi thành công
+            ≥ 80% và độ trễ p95 ≤ 200 ms.</p>
+          <p class="found"><span>Đã bắt</span> 0/50 trên Jetson dù 48/50 trong sim; sửa xong 47/50.</p>
+        </li>
+        <li class="step">
+          <span class="step-no">5</span>
+          <h3>Người duyệt</h3>
+          <p class="what">Reviewer xem bằng chứng của các bước, chọn Đồng ý hoặc Từ chối kèm lý do. Duyệt chỉ ghi quyết
+            định, không gửi lệnh tới robot.</p>
+        </li>
+        <li class="step later">
+          <span class="step-no">6</span>
+          <h3>Thử trên robot thật</h3>
+          <p class="what">Chỉ checkpoint đã qua các bước và được duyệt. Sau MVP: nhóm chưa thử trên robot thật.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section id="s-roadmap" class="roadmap" hidden aria-labelledby="roadmap-title">
+      <h2 id="roadmap-title">Lộ trình</h2>
+      <p class="intro">Mỗi mốc của khóa học: nhóm đã làm gì và kết quả ra sao. Bấm vào một mốc để xem.</p>
+      <div class="ms-tabs" role="tablist" id="ms-tabs" aria-label="Các mốc"></div>
+      <div id="ms-panels"></div>
+      <p class="note" id="roadmap-note"></p>
+    </section>
+
+    <p class="loading" id="loading">Đang tải số liệu…</p>
+
+    <section id="s-data" hidden data-nav="Dữ liệu và huấn luyện">
+      <h3 class="step-title">Dữ liệu và huấn luyện</h3>
+      <p class="intro">
+        Hai cánh tay robot trong Isaac Sim, một tay gắp khối theo câu lệnh, tay còn lại đứng yên. Script chuyên gia sinh
+        dữ liệu; policy ACT học bắt chước từ ba camera.
+      </p>
+      <figure class="clip">
+        <video id="clip" muted loop playsinline autoplay preload="metadata"></video>
+        <figcaption id="clip-caption"></figcaption>
+      </figure>
+      <details class="more">
+        <summary>Số liệu dataset và đường loss</summary>
+        <dl class="stats" id="data-stats"></dl>
+        <div class="chart-card">
+          <h3>Loss huấn luyện</h3>
+          <div id="loss-chart" class="chart"></div>
+          <p class="note" id="loss-note"></p>
+        </div>
+      </details>
+    </section>
+
+    <section id="s-sim" hidden data-nav="Kết quả trong sim">
+      <h3 class="step-title">Trong sim, trông như đã sẵn sàng</h3>
+      <p class="intro">
+        Cùng 50 vị trí khối (seed 100000–100049) cho mọi lượt, nên so được từng ô. Mỗi ô là một lần thử: đậm là gắp được,
+        rỗng là hỏng.
+      </p>
+      <div class="strips" id="sim-strips"></div>
+      <p class="note">Tỉ lệ trong sim, không phải trên robot thật. Khoảng trong ngoặc là Wilson 95%.</p>
+    </section>
+
+    <section id="s-gate1" hidden data-nav="Kiểm tra tĩnh">
+      <h3 class="step-title">Kiểm tra tĩnh: không cần sim</h3>
+      <p class="intro">
+        Đọc checkpoint, dataset và mô tả robot; chạy trong vài giây. Kiểm tra đạt, nhưng có hai cảnh báo. Cảnh báo thứ hai là
+        lỗi thật: tay trái đứng yên trong mọi episode, nên 9 chiều state có độ lệch chuẩn bằng 0. Khi chuẩn hóa, một nhiễu
+        rất nhỏ ở các khớp đó thành giá trị cỡ 10⁶ khi vào model.
+      </p>
+      <ul class="checks" id="gate1-checks"></ul>
+    </section>
+
+    <section id="s-fr3" hidden data-nav="Kiểm tra độ bền">
+      <h3 class="step-title">Kiểm tra độ bền: thử dưới nhiễu</h3>
+      <p class="intro">
+        Cùng checkpoint, chạy lại với nhiễu chèn giữa sim và model. Nhiễu encoder rất nhỏ làm bản gốc hỏng mọi lần thử. Che
+        9 chiều phương sai 0 (giữ nguyên trọng số) thì hồi phục. Các điểm yếu còn lại, như mờ ảnh hay nhiễu action, là
+        thật: dữ liệu huấn luyện không có nhiễu nào.
+      </p>
+      <div class="legend"><span class="key orig"></span>Bản gốc <span class="key mask"></span>Bản đã che</div>
+      <div class="bars" id="fr3-bars"></div>
+      <p class="note" id="fr3-note"></p>
+    </section>
+
+    <section id="s-gate2" hidden data-nav="Kiểm tra trên thiết bị">
+      <h3 class="step-title">Kiểm tra trên thiết bị: sim trên máy chủ, model chạy trên Jetson</h3>
+      <p class="intro">
+        Jetson chạy đúng bản model sẽ triển khai (ONNX), sim chạy trên một máy khác. Sim trên máy khác lệch tay trái cỡ
+        micro-radian, đủ để bản gốc hỏng cả 50 lần: tay dừng cách khối khoảng 0,7 m. Bản đã che lên ngang kết quả trong sim,
+        trên hai Jetson khác nhau.
+      </p>
+      <div class="strips" id="gate2-strips"></div>
+      <details class="more">
+        <summary>Độ trễ suy luận trên Jetson (p95)</summary>
+        <div class="chart-card">
+          <div id="latency" class="latency"></div>
+        </div>
+      </details>
+      <p class="note">Kết quả vẫn là sim; Jetson chỉ thay chỗ chạy model, không phải robot thật. Kiểm tra trên thiết bị đạt khi success ≥ 80% và p95 ≤ 200 ms.</p>
+    </section>
+
+    <section id="s-chat" hidden data-nav="Chat với robot">
+      <h3 class="step-title">Điều khiển robot bằng chat</h3>
+      <p class="intro">
+        Gõ lệnh trong trang chat của app robot. Jetson chạy bản model sẽ triển khai (ONNX) và gửi lệnh khớp tới cánh tay
+        trong Isaac Sim; khung bên phải là camera của robot, đúng ảnh 256×256 mà model nhìn thấy. Nút Dừng có hiệu lực
+        trong một chu kỳ điều khiển.
+      </p>
+      <figure class="clip chat">
+        <video src="media/chat.mp4" muted loop playsinline autoplay preload="metadata"></video>
+        <figcaption>
+          Jetson AGX Orin 32 GB, bản đã che, 21/11. Năm giây đầu là lúc gõ lệnh; phần robot chạy được tua nhanh 8 lần, vì
+          sim chờ Jetson ở từng bước nên chậm hơn thời gian thật.
+        </figcaption>
+      </figure>
+      <p class="note">ACT chạy chuyển động đã học và không dùng câu lệnh: câu lệnh chỉ để bắt đầu, không đổi hành vi.</p>
+    </section>
+
+    <section id="s-next" hidden data-nav="SmolVLA">
+      <h3 class="step-title">Tiếp theo: SmolVLA</h3>
+      <p class="intro">
+        SmolVLA là model nhận câu lệnh, mục tiêu cho bước sau. Trên cùng 50 seed, sau khi che, nó gắp được ngang ACT; nhưng
+        mỗi lần suy luận mất khoảng 600 ms ngay trên GPU máy chủ, quá giới hạn 200 ms. Đây là việc phải giải trước khi
+        đưa nó lên Jetson.
+      </p>
+      <div class="table-wrap">
+        <table class="compare" id="next-table"></table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap foot" id="foot" hidden>
+    <p>Mọi số trên trang lấy từ file kết quả của nhóm (<code>data/showcase.json</code>, xuất bằng
+      <code>scripts/export_showcase.py</code>). Chỉ dùng run của nhóm trên dữ liệu sim của nhóm.</p>
+    <p id="generated"></p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,90 @@
+# Docker Compose cho toàn bộ dự án GraspTransfer (P-005).
+#
+# Cách chạy phổ biến:
+#   1) Core stack (Backend FastAPI + Frontend Next.js — không cần GPU):
+#        docker compose up -d --build
+#
+#   2) Kèm GPU Runner (máy có card NVIDIA CUDA, cần đặt ./runner/config.toml trước):
+#        docker compose --profile gpu up -d --build
+#
+#   3) Kèm Dev Runner (test kết nối trên Mac / CPU, cần đặt ./runner/config.toml trước):
+#        docker compose --profile dev-runner up -d --build
+#
+# Ghi chú:
+#   - Database tài khoản & runner dùng Neon Postgres qua DATABASE_URL trong .env.
+#   - Toàn bộ dữ liệu cục bộ của Studio (studio.db, design/, studio/) nằm gọn trong 1 thư mục
+#     STUDIO_HOME=/data (mount từ ${STUDIO_HOST_DATA_DIR:-./data}).
+#   - Toàn bộ dữ liệu của GPU Runner (config.toml, cache/, jobs/) nằm gọn trong /work
+#     (mount từ ${RUNNER_HOST_DIR:-./runner}).
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: backend
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      APP_ENV: production
+      STUDIO_HOME: /data
+      # Xóa các biến đường dẫn cũ từ .env host để đảm bảo mọi thứ đều quy về STUDIO_HOME=/data
+      STUDIO_DB_PATH: ""
+      STUDIO_DATA_ROOT: ""
+      STUDIO_ASSETS_ROOT: ""
+      REVIEW_DB_PATH: ""
+      ACCESS_DB_PATH: ""
+    volumes:
+      - ${STUDIO_HOST_DATA_DIR:-./data}:/data
+    ports:
+      - "${STUDIO_BIND_ADDRESS:-127.0.0.1}:${STUDIO_API_PORT:-8000}:8000"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: web
+    environment:
+      BACKEND_URL: http://backend:8000
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${STUDIO_BIND_ADDRESS:-127.0.0.1}:${STUDIO_WEB_PORT:-3000}:3000"
+    mem_limit: 2g
+    restart: unless-stopped
+
+  runner-gpu:
+    profiles: ["gpu"]
+    build:
+      context: .
+      dockerfile: Dockerfile.runner
+      target: train
+    shm_size: 8gb
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    volumes:
+      - ${RUNNER_HOST_DIR:-./runner}:/work
+    restart: unless-stopped
+
+  runner-dev:
+    profiles: ["dev-runner"]
+    build:
+      context: .
+      dockerfile: Dockerfile.runner
+      target: dev
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      STUDIO_SERVER_URL: ${RUNNER_SERVER_URL:-http://backend:8000}
+    volumes:
+      - ${RUNNER_HOST_DIR:-./runner}:/work
+    restart: unless-stopped

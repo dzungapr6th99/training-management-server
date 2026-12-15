@@ -9,9 +9,11 @@ train_config.json.bak. Inference does not read these paths, so skip this if you 
 """
 import argparse
 import shutil
-from pathlib import Path
+import sys  # noqa: E402
+from pathlib import Path  # noqa: E402
 
-from mhh_paths import ROOT
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))  # app.config: paths from .env
+from app.config import ROOT  # noqa: E402
 
 OLD = [r"D:\Isaac\smolvla-openarm", r"D:/Isaac/smolvla-openarm",
        r"D:\AI-Agent-Project\My-Humanoid-Hand\smolvla-openarm", r"D:/AI-Agent-Project/My-Humanoid-Hand/smolvla-openarm"]

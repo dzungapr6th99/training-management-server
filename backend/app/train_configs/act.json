@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "id": "act",
+  "name": "ACT (Native Stanford tonyzhaozh/act)",
+  "vendor": "Bản gốc tonyzhaozh/act",
+  "runner": "external_cmd",
+  "description": "Chạy trực tiếp trên repo gốc Stanford ALOHA/ACT (imitate_episodes.py --policy_class ACT, không qua LeRobot): ResNet18 + Conditional VAE + Transformer.",
+  "base_model": {
+    "label": "scratch (tonyzhaozh/act imitate_episodes.py)",
+    "repo_env": "STUDIO_ACT_REPO",
+    "python_env": "STUDIO_ACT_PYTHON",
+    "entrypoint": "imitate_episodes.py",
+    "model_flag": "",
+    "data_flag": "--dataset_dir",
+    "task_flag": "--task_name",
+    "output_flag": "--ckpt_dir"
+  },
+  "base_vram_gib": 3.0,
+  "architecture": [
+    {
+      "key": "vision",
+      "label": "Vision Backbone (ResNet18 / ResNet34)",
+      "role": "vision",
+      "vram_gib": 1.0
+    },
+    {
+      "key": "cvae_transformer",
+      "label": "Act / CVAE + Action Transformer",
+      "role": "act",
+      "vram_gib": 1.5
+    }
+  ],
+  "modes": [
+    {
+      "id": "standard_act",
+      "name": "Standard ACT (chunk=100 · Khuyên dùng)",
+      "description": "Cấu hình chuẩn bài báo ACT của Tony Zhao: chunk_size=100, kl_weight=10, hidden_dim=512, dim_feedforward=3200, num_epochs=2000.",
+      "recommended": true,
+      "modules": { "vision": true, "cvae_transformer": true },
+      "vram_est_gib": 5.5,
+      "defaults": {
+        "steps": 2000,
+        "smoke_steps": 20,
+        "batch_size": 8,
+        "lr": 0.00001,
+        "kl_weight": 10,
+        "chunk_size": 100,
+        "hidden_dim": 512,
+        "dim_feedforward": 3200,
+        "backbone": "resnet18",
+        "temporal_agg": true,
+        "seed": 0
+      }
+    },
+    {
+      "id": "short_chunk_50",
+      "name": "Fast Reactive ACT (chunk=50)",
+      "description": "Giảm chunk_size xuống 50 cho các tác vụ vật thể thay đổi vị trí nhanh.",
+      "recommended": false,
+      "modules": { "vision": true, "cvae_transformer": true },
+      "vram_est_gib": 5.0,
+      "defaults": {
+        "steps": 2000,
+        "smoke_steps": 20,
+        "batch_size": 8,
+        "lr": 0.00001,
+        "kl_weight": 10,
+        "chunk_size": 50,
+        "hidden_dim": 512,
+        "dim_feedforward": 3200,
+        "backbone": "resnet18",
+        "temporal_agg": true,
+        "seed": 0
+      }
+    }
+  ],
+  "params": [
+    { "key": "steps", "label": "num_epochs", "type": "int", "tier": "basic", "min": 1, "max": 50000, "cli": "--num_epochs={v}", "hint": "Bản gốc ACT tính theo epoch (chuẩn 2000 epochs; 20 cho smoke test)." },
+    { "key": "batch_size", "label": "Batch size", "type": "int", "tier": "basic", "min": 1, "max": 64, "cli": "--batch_size={v}", "hint": "Mặc định chuẩn ACT: 8." },
+    { "key": "lr", "label": "Learning rate", "type": "float", "tier": "basic", "min": 0.000001, "max": 0.001, "step": 0.000005, "cli": "--lr={v}", "hint": "Mặc định chuẩn ACT: 1e-5." },
+    { "key": "chunk_size", "label": "chunk_size", "type": "int", "tier": "basic", "min": 1, "max": 200, "cli": "--chunk_size={v}", "hint": "Số bước action dự đoán mỗi lần (num_queries, chuẩn 100)." },
+    { "key": "kl_weight", "label": "KL weight", "type": "int", "tier": "basic", "min": 1, "max": 100, "cli": "--kl_weight={v}", "hint": "Trọng số KL divergence của CVAE (chuẩn 10)." },
+    { "key": "hidden_dim", "label": "hidden_dim", "type": "int", "tier": "advanced", "min": 128, "max": 1024, "cli": "--hidden_dim={v}", "hint": "Kích thước ẩn của Transformer (chuẩn 512)." },
+    { "key": "dim_feedforward", "label": "dim_feedforward", "type": "int", "tier": "advanced", "min": 512, "max": 8192, "cli": "--dim_feedforward={v}", "hint": "Chiều FFN của Transformer (chuẩn 3200)." },
+    { "key": "backbone", "label": "Vision backbone", "type": "select", "tier": "advanced", "options": ["resnet18", "resnet34"], "cli": "--backbone={v}", "hint": "Mạng trích xuất đặc trưng ảnh." },
+    { "key": "temporal_agg", "label": "temporal_agg", "type": "bool", "tier": "advanced", "cli_true": "--temporal_agg", "cli_false": "", "hint": "Bật trung bình mũ theo thời gian khi rollout." },
+    { "key": "seed", "label": "Seed", "type": "int", "tier": "advanced", "min": 0, "max": 999999, "cli": "--seed={v}", "hint": "Random seed." }
+  ],
+  "extra_args": ["--policy_class=ACT"],
+  "dataset_rules": {}
+}

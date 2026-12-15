@@ -38,13 +38,31 @@ import numpy as np
 import torch
 
 sys.path.insert(0, str(Path(__file__).parent))
-from wire import HOST, PORT, recv_msg, send_msg  # noqa: E402
+
+
+def _turbovla_handoff() -> None:
+    """TurboVLA checkpoints are not LeRobot policies: serve them with turbovla_policy.py (same flags, same protocol),
+    under STUDIO_TURBOVLA_PYTHON when this Python has no `turbovla`. Runs before LeRobot is imported."""
+    argv = sys.argv[1:]
+    ck = next((argv[i + 1] for i, a in enumerate(argv[:-1]) if a == "--checkpoint"), None) or next(
+        (a.split("=", 1)[1] for a in argv if a.startswith("--checkpoint=")), None)
+    from turbovla_policy import is_turbovla, relaunch_if_needed, serve
+
+    if ck and is_turbovla(ck):
+        relaunch_if_needed([str(Path(__file__).with_name("turbovla_policy.py")), "serve", *argv])
+        serve(argv)
+        sys.exit(0)
+
+
+if __name__ == "__main__":
+    _turbovla_handoff()
 
 from lerobot.configs.policies import PreTrainedConfig  # noqa: E402
 from lerobot.configs.types import FeatureType, PolicyFeature  # noqa: E402
 from lerobot.policies.factory import get_policy_class, make_pre_post_processors  # noqa: E402
 from lerobot.policies.utils import populate_queues  # noqa: E402
 from lerobot.utils.constants import ACTION, OBS_IMAGES  # noqa: E402
+from wire import HOST, PORT, recv_msg, send_msg  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 
